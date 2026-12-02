@@ -1,0 +1,84 @@
+.student-catalog { min-width: 0; }
+.student-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing-16) * 5)), 1fr));
+  gap: var(--spacing-6);
+  padding: 0;
+  margin: var(--spacing-6) 0;
+  list-style: none;
+}
+.student-catalog-grid > li { min-width: 0; }
+.student-catalog-card {
+  height: 100%;
+  padding: var(--spacing-6);
+  border: var(--stroke-default) solid var(--color-foundation-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-foundation-surface);
+  overflow-wrap: anywhere;
+}
+.student-catalog-card h2 {
+  margin: var(--spacing-2) 0 var(--spacing-4);
+  font-family: var(--font-family-heading);
+  font-size: var(--typography-heading-sm-font-size);
+  font-weight: var(--typography-heading-sm-font-weight);
+  line-height: var(--typography-heading-sm-line-height);
+}
+.student-catalog-partner, .student-catalog-subtitle {
+  color: var(--color-content-foreground-muted);
+  margin: 0 0 var(--spacing-2);
+}
+.student-catalog-partner {
+  font-size: var(--typography-label-sm-font-size);
+  font-weight: var(--typography-label-sm-font-weight);
+  line-height: var(--typography-label-sm-line-height);
+}
+.student-catalog-description { margin: 0; white-space: pre-wrap; }
+
+/* Reserve lines rather than fixed pixel heights: text zoom grows each slot.
+   Empty optional subtitles retain their area so the action stays aligned. */
+.student-catalog-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+.student-catalog-card .student-catalog-partner,
+.student-catalog-card .student-catalog-title,
+.student-catalog-card .student-catalog-subtitle,
+.student-catalog-card .student-catalog-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-block-size: 2lh;
+  max-block-size: 2lh;
+}
+.student-catalog-card .student-catalog-description {
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  min-block-size: 4lh;
+  max-block-size: 4lh;
+}
+.student-catalog-action { margin-top: auto; padding-top: var(--spacing-4); }
+.student-catalog-action button { max-width: 100%; }
+@media (hover: hover) {
+  .student-catalog-card:hover { border-color: var(--color-interaction-focus); }
+}
+/* Keep the existing modal behavior; adapt only this composition's surface. */
+.student-catalog-dialog {
+  background: var(--color-foundation-surface);
+  color: var(--color-content-foreground);
+}
+.student-catalog-detail { overflow-wrap: anywhere; }
+.student-catalog-detail h3 {
+  font-family: var(--font-family-heading);
+  font-size: var(--typography-heading-sm-font-size);
+  line-height: var(--typography-heading-sm-line-height);
+  margin: var(--spacing-2) 0 var(--spacing-4);
+}
+.student-catalog-detail-partner { color: var(--color-content-foreground-muted); margin: 0; }
+.student-catalog-detail-description { white-space: pre-wrap; }
+@media (max-height: 420px) {
+  .student-catalog-dialog[open] { display: block; overflow: auto; overscroll-behavior: contain; }
+}

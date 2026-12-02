@@ -1,0 +1,5 @@
+.catalog-fixture { min-height: 100svh; background: var(--color-foundation-background); color: var(--color-content-foreground); }
+.catalog-fixture-controls { padding: var(--spacing-4); border-bottom: var(--stroke-default) solid var(--color-foundation-border); }
+.catalog-fixture-controls > div { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+.catalog-fixture-controls p { margin: 0 0 var(--spacing-4); }
+.catalog-fixture main { padding: var(--spacing-6); }
