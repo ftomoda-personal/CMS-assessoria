@@ -1,0 +1,4 @@
+.registration-fixture { min-height: 100svh; background: var(--color-foundation-background); color: var(--color-content-foreground); }
+.registration-fixture aside { padding: var(--spacing-4); border-bottom: var(--stroke-default) solid var(--color-foundation-border); overflow-wrap: anywhere; }
+.registration-fixture aside > div { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+.registration-fixture main { padding: var(--spacing-6); }

@@ -1,0 +1,22 @@
+.student-registration { width: 100%; max-width: calc(var(--spacing-16) * 18); min-width: 0; overflow-wrap: anywhere; }
+.student-registration-context, .student-registration-help { color: var(--color-content-foreground-muted); }
+.user-registration-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--spacing-12); align-items: start; margin-top: var(--spacing-8); }
+.student-registration-fields { display: grid; gap: var(--spacing-6); min-width: 0; }
+.student-registration-fields > p { margin: 0; }
+.student-registration-fields .spectra-input { width: 100%; max-width: none; }
+.student-registration-fields input { width: 100%; min-width: 0; }
+.student-registration-fields p { font-size: var(--typography-body-sm-font-size); }
+.student-registration-error { color: var(--color-semantics-error-muted); }
+.user-registration-role { display: grid; gap: var(--spacing-4); min-width: 0; margin: 0; padding: var(--spacing-6); border: var(--stroke-default) solid var(--color-foundation-border); border-radius: var(--radius-md); }
+.user-registration-role legend { padding-inline: var(--spacing-2); }
+.user-registration-role p { color: var(--color-content-foreground-muted); }
+.student-registration-actions, .user-photo-actions { display: flex; flex-wrap: wrap; gap: var(--spacing-4); }
+.student-registration-actions { justify-content: flex-end; margin-top: var(--spacing-8); }
+.student-registration-actions button { max-width: 100%; }
+.student-registration-feedback { padding: var(--spacing-4); border: var(--stroke-default) solid var(--color-foundation-border); border-radius: var(--radius-md); }
+.user-photo h2 { font-size: var(--typography-body-md-font-size); line-height: var(--typography-body-md-line-height); }
+.user-photo h2 span { color: var(--color-content-foreground-muted); font-weight: var(--typography-body-sm-font-weight); }
+.user-photo-dropzone { border: var(--stroke-default) dashed var(--color-foundation-border); border-radius: var(--radius-md); padding: var(--spacing-6); background: var(--color-foundation-surface); }
+.user-photo-dropzone > img { display: block; max-width: 100%; width: var(--spacing-16); height: var(--spacing-16); object-fit: contain; }
+.user-photo-filename { overflow-wrap: anywhere; }
+@media (max-width: 767px) { .user-registration-grid { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-6); } }
