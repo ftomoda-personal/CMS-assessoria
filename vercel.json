@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "staging/current-account": false
+    }
+  },
   "functions": {
     "api/cms.ts": {
       "maxDuration": 10
