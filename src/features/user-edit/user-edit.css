@@ -1,0 +1,83 @@
+/* Isolated edit composition; no shared tokens, forms or navigation changes. */
+main:has(> .user-edit) { min-width: 0; padding: var(--spacing-8) var(--spacing-12); }
+.user-edit { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.user-edit .page-header { padding-block: var(--spacing-4); }
+.edit-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: min-content 1fr; column-gap: var(--spacing-16); row-gap: var(--spacing-6); align-items: start; margin-top: var(--spacing-4); }
+.edit-fields { grid-column: 1; grid-row: 1 / span 2; display: grid; gap: var(--spacing-4); min-width: 0; }
+.edit-fields .spectra-input { width: 100%; }
+.edit-fields input { width: 100%; min-width: 0; }
+.edit-fields input[readonly] { border-style: dashed; cursor: text; }
+.edit-status { grid-column: 2; grid-row: 1; }
+.edit-role { grid-column: 2; grid-row: 2; margin: 0; }
+.edit-panel { min-width: 0; padding: var(--spacing-6) var(--spacing-4); border: var(--stroke-default) solid var(--color-foundation-border); border-radius: var(--radius-md); display: grid; gap: var(--spacing-4); }
+.edit-status-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-6); }
+.edit-help, .edit-photo-preview > div > p + p { color: var(--color-content-foreground-muted); font-size: var(--typography-body-sm-font-size); }
+.edit-error { color: var(--color-semantics-error-muted); }
+.edit-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--spacing-6); padding-top: var(--spacing-12); }
+.edit-photo h2 { font: inherit; margin-bottom: var(--spacing-2); }
+.edit-photo h2 span { color: var(--color-content-foreground-muted); }
+.edit-photo-preview { background: var(--color-foundation-surface); border: var(--stroke-default) solid var(--color-foundation-border); border-radius: var(--radius-lg); padding: var(--spacing-8); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-4); text-align: center; }
+.edit-photo-preview img { width: var(--spacing-12); height: var(--spacing-12); object-fit: cover; border-radius: var(--radius-md); }
+.edit-photo-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing-2); }
+.user-edit > .spectra-toast { max-width: 100%; margin-block: var(--spacing-4); }
+@media (max-width: 1063px) {
+  main:has(> .user-edit) { padding: var(--spacing-6); }
+  .edit-grid { column-gap: var(--spacing-8); }
+}
+@media (max-width: 600px) {
+  main:has(> .user-edit) { padding: var(--spacing-2) var(--spacing-4); }
+  .edit-grid { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-4); }
+  .edit-fields, .edit-status, .edit-role { grid-column: auto; grid-row: auto; }
+  .edit-photo-preview { flex-direction: row; flex-wrap: wrap; text-align: start; padding: var(--spacing-6) var(--spacing-4); gap: var(--spacing-2); }
+  .edit-photo-preview > div { min-width: 0; flex: 1; }
+  .edit-photo-actions { flex-basis: 100%; }
+  .edit-actions { justify-content: space-between; padding-top: var(--spacing-8); }
+}
+
+.user-edit p { margin-block: 0; }
+.user-edit > .edit-help { margin-block: var(--spacing-2); }
+.edit-fields > div > .edit-help, .edit-fields > div > .edit-error { margin-top: var(--spacing-1); }
+.edit-panel > div > .edit-help { margin-top: var(--spacing-2); }
+.edit-photo-preview { max-width: calc(var(--spacing-16) * 6); }
+@media (max-width: 600px) { .edit-grid { grid-template-rows: none; } .edit-photo-preview { max-width: none; } }
+
+/* Figma: action immediately below status on Desktop/Tablet, inline on Mobile. */
+.edit-status-heading { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-2); min-width: 0; }
+.edit-status-action { padding-inline: 0; }
+.edit-delete-action { display: grid; justify-items: start; gap: var(--spacing-2); }
+.edit-status-details { display: grid; gap: var(--spacing-2); }
+@media (max-width: 600px) {
+  .edit-status-heading { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--spacing-2); flex-wrap: wrap; }
+  .edit-status-line { gap: var(--spacing-2); }
+}
+
+/* Feedback belongs to the isolated product surface, below the fixture controls. */
+.edit-feedback-surface { position: relative; }
+@media (min-width: 1064px) {
+  .edit-feedback-surface .edit-feedback { position: absolute; top: calc(var(--spacing-1) + var(--stroke-default)); right: var(--spacing-12); width: 484px; max-width: calc(100% - 2 * var(--spacing-12)); margin: 0; z-index: 2; }
+  .user-edit.edit-feedback-surface > .edit-feedback { top: calc(-1 * var(--spacing-8) + var(--spacing-1) + var(--stroke-default)); right: 0; }
+}
+@media (min-width: 601px) and (max-width: 1063px) {
+  .edit-feedback-surface .edit-feedback { position: absolute; top: calc(var(--spacing-1) + var(--stroke-default)); right: var(--spacing-6); width: 484px; max-width: calc(100% - 2 * var(--spacing-6)); margin: 0; z-index: 2; }
+  .user-edit.edit-feedback-surface > .edit-feedback { top: calc(-1 * var(--spacing-6) + var(--spacing-1) + var(--stroke-default)); right: 0; }
+}
+@media (max-width: 600px) {
+  .edit-feedback-surface .edit-feedback { position: absolute; top: var(--spacing-2); left: var(--spacing-4); right: var(--spacing-4); width: auto; max-width: none; margin: 0; z-index: 2; }
+  .user-edit.edit-feedback-surface > .edit-feedback { top: 0; left: 0; right: 0; }
+  .edit-feedback-surface:has(> .edit-feedback) { padding-top: calc(var(--edit-feedback-height, 0px) + var(--spacing-4)); }
+  .edit-return-surface:has(> .edit-feedback) { padding-top: calc(var(--edit-feedback-height, 0px) + var(--spacing-6)); }
+}
+
+/* Structural label row: the actual input and status panel share row 2. */
+@media (min-width: 601px) {
+  .edit-grid { grid-template-rows: min-content min-content 1fr; row-gap: 0; }
+  .edit-name-label { grid-column: 1; grid-row: 1; padding-bottom: var(--spacing-2); font-family: var(--typography-label-lg-font-family); font-size: var(--typography-label-lg-font-size); font-weight: var(--typography-label-lg-font-weight); line-height: var(--typography-label-lg-line-height); }
+  .edit-fields { grid-row: 2 / span 2; }
+  .edit-status { grid-row: 2; }
+  .edit-role { grid-row: 3; margin-top: var(--spacing-6); }
+}
+.edit-status { padding-top: var(--spacing-6); }
+/* Native fieldset/legend naming remains; only its visible rendering moves inside. */
+.edit-role { position: relative; }
+.edit-role > legend { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.edit-role-label { font-family: var(--typography-label-lg-font-family); font-size: var(--typography-label-lg-font-size); font-weight: var(--typography-label-lg-font-weight); line-height: var(--typography-label-lg-line-height); }

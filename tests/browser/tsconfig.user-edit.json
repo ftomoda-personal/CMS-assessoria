@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.app.json",
+  "compilerOptions": { "types": ["node", "vite/client"] },
+  "include": ["../../src/features/user-edit/**/*.ts", "../../src/features/user-edit/**/*.tsx", "user-edit-data.ts", "user-edit-fixture.tsx", "../user-edit.test.ts"]
+}

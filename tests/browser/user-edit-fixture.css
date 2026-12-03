@@ -1,0 +1,6 @@
+.user-edit-fixture { min-height: 100svh; color: var(--color-content-foreground); background: var(--color-foundation-background); }
+.user-edit-fixture aside { padding: var(--spacing-4); border-bottom: var(--stroke-default) solid var(--color-foundation-border); overflow-wrap: anywhere; }
+.user-edit-fixture aside > div { display: flex; flex-wrap: wrap; gap: var(--spacing-3); align-items: center; }
+.user-edit-fixture aside label { display: flex; flex-wrap: wrap; gap: var(--spacing-2); align-items: center; max-width: 100%; }
+.user-edit-fixture aside select { max-width: 100%; color: inherit; background: var(--color-foundation-surface); padding: var(--spacing-2); }
+.user-edit-fixture > .spectra-toast { max-width: 100%; }
