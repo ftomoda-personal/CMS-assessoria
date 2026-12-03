@@ -1,0 +1,7 @@
+.user-list-fixture { min-height: 100svh; color: var(--color-content-foreground); background: var(--color-foundation-background); }
+.user-list-fixture aside { padding: var(--spacing-4); border-bottom: var(--stroke-default) solid var(--color-foundation-border); overflow-wrap: anywhere; }
+.user-list-fixture aside > div { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+/* Fill only the space below this fixture's own controls, without a fake Navbar. */
+.user-list-fixture { display: flex; flex-direction: column; }
+.user-list-fixture main { display: flex; flex: 1; min-width: 0; }
+.user-list-fixture .user-list { min-height: 0; flex: 1; }

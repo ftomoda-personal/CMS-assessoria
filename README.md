@@ -76,3 +76,7 @@ A filtered empty result uses one text row and a zero summary without pagination.
 Create navigates to `/offers/new`; Edit navigates to `/offers/:offerId/edit` through the existing History API. Theme changes are available in the Navbar before Admin/avatar, using the existing provider. The temporary placeholder control has been removed.
 
 At the end of Phase 2, forms, activation/deactivation/deletion and Toast/Dialog orchestration were not implemented; Phases 3 and 4 now provide those Offer flows. Phases 5 and 6 now provide Partner List/Create and simulated logo upload; Phase 8 now provides Edit Partner and guarded deletion; backend and authentication remain pending. Draft creation rules, status transitions, search semantics, final page size and administrative responsive/empty designs remain product decisions.
+
+### Referências oficiais de design do CMS
+
+[Portfolio](https://www.figma.com/design/AZGV9uAHOqYfKEcJ0Ifntr/Portfolio) e [página CMS — 818:156](https://www.figma.com/design/AZGV9uAHOqYfKEcJ0Ifntr/Portfolio?node-id=818-156) são as referências oficiais. Frames e validações da listagem estão em [docs/user-list-presentation.md](docs/user-list-presentation.md).

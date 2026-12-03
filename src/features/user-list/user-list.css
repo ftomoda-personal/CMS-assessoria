@@ -1,0 +1,37 @@
+/* Only this composition uses the existing administrative listing patterns. */
+.user-list-search { padding-block: var(--spacing-4); width: min(calc(var(--spacing-16) * 5), 100%); }
+.user-list-table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; margin-bottom: var(--spacing-6); }
+.user-list-table-scroll:focus-visible { outline: none; box-shadow: inset 0 0 0 var(--stroke-focus) var(--color-interaction-focus); }
+.user-list .user-list-table { min-width: calc(var(--spacing-16) * 15); }
+.user-col-email { width: 25%; }
+.user-col-status { width: 19%; }
+.user-col-role { width: 18%; }
+.user-col-actions { width: calc(var(--spacing-16) + var(--spacing-4)); }
+.user-list .user-compact { display: none; }
+/* Existing listing/Navbar boundaries, not the reference frame widths. */
+@media (max-width: 1063px) {
+  .user-list .user-list-table { min-width: 0; width: 100%; }
+  .user-list .user-desktop, .user-list .user-col-name { display: none; }
+  .user-list .user-compact { display: block; }
+  .user-list .user-identity { display: flex; flex-direction: column; gap: var(--spacing-1); min-width: 0; }
+  .user-list .user-email { font-size: var(--typography-body-sm-font-size, 12px); line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Focus reveals the full address in flow, without an overlay or hover dependency. */
+  .user-list .user-email:focus { white-space: normal; overflow-wrap: anywhere; outline: var(--stroke-focus) solid var(--color-interaction-focus); }
+  .user-col-email { width: 36%; }
+  .user-col-status { width: 19%; }
+  .user-col-role { width: 26%; }
+  .user-col-actions { width: 19%; }
+  .user-list .page-header { padding-block: var(--spacing-4); }
+  .user-list-search { padding-bottom: var(--spacing-6); }
+  .user-list .user-role { font-size: 12px; line-height: 18px; }
+}
+@media (max-width: 600px) {
+  main:has(> .user-list) { --listing-block: var(--spacing-4); }
+  .user-list .user-role, .user-list .user-col-role { display: none; }
+  .user-list-search { width: 100%; }
+  .user-col-email { width: 48%; }
+  .user-col-status { width: 28%; }
+  .user-col-actions { width: 24%; }
+  .user-list .user-list-table .spectra-table__cell,
+  .user-list .user-list-table .spectra-table__header-cell { padding-inline: var(--spacing-4); }
+}

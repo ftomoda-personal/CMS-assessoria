@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.app.json",
+  "compilerOptions": { "types": ["node", "vite/client"] },
+  "include": ["../../src/features/user-list/**/*.ts", "../../src/features/user-list/**/*.tsx", "user-list-data.ts", "user-list-fixture.tsx", "../user-list.test.ts"]
+}
