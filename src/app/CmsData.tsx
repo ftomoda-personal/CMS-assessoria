@@ -13,13 +13,17 @@ import { partnersWriteRepository, getPartnerWriteFailureEvidence } from "../feat
 import type { PartnerEditableContent } from "../features/partners/supabaseWriteRepository";
 import { allowPartnerSubmission, createPartnerMutationController } from "../features/partners/partnerMutation";
 import type { PartnerMutationState } from "../features/partners/partnerMutation";
+import { mutationSuccessNotice } from "../features/partners/presentation/feedback";
+import type { MutationSuccessNotice } from "../features/partners/presentation/feedback";
 import { navigate } from "./routes";
 import { offersWriteRepository, isOfferWriteRejected } from "../features/offers/supabaseWriteRepository";
 import { dispatchOfferCommand } from "../features/offers/offerCommands";
 import type { OfferCommand } from "../features/offers/offerCommands";
 import { createDurableGuard, durableCreateKey } from "./durableCreateGuard";
 import { recoveryIsolation, subscribeRecoveryIsolation } from "../features/auth/recovery/browserIsolation";
+import { useSyntheticPartnerAvailability } from "../features/partners/presentation/availability";
 export function CmsDataProvider({ children }: { children: ReactNode }) {
+  const availability = useSyntheticPartnerAvailability();
   const { session, authorization } = useAuth();
   const [loader] = useState(() => createJointLoader({ partners: signal => partnersReadRepository.readAll({ signal }), offers: signal => offersReadRepository.readAll({ signal }) }));
   const [durableVersion, setDurableVersion] = useState(0);
@@ -33,6 +37,7 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
     window.addEventListener("storage", changed); return () => window.removeEventListener("storage", changed);
   }, []);
   const [partnerSubmissionFeedback, setPartnerSubmissionFeedback] = useState<string | null>(null);
+  const [mutationNotice, setMutationNotice] = useState<MutationSuccessNotice | null>(null);
   const [mutationState, setMutationState] = useState<PartnerMutationState>("idle");
   const active = useRef({ session, authorization });
   active.current = { session, authorization };
@@ -50,6 +55,7 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     mutationAbort.current?.abort(); mutation.current?.invalidate();
     if (busy.current) setMutationState("uncertain");
+    setMutationNotice(null);
     setScope(session);
     void loader.load(authorization === "authorized" && Boolean(session));
     return () => loader.clear();
@@ -87,6 +93,7 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
         createBlocked: offerCommand ? offerCommand.kind === "save" && offerCommand.id === null && blocked("offer-create") : operation === "create" && blocked("partner-create"),
       }, setPartnerSubmissionFeedback)) return;
     }
+    setMutationNotice(null);
     setPartnerSubmissionFeedback(null);
     busy.current = true;
     setMutationState("pending");
@@ -102,6 +109,8 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
       const definitivelyRejected = (error: unknown) => offerCommand ? isOfferWriteRejected(error)
         : error instanceof MutationError && getPartnerWriteFailureEvidence(error)?.state === "database-rejected"
           && isDefinitiveDatabaseRejection(error.code, error.httpStatus);
+      let refreshConfirmed = false;
+      let syntheticEligibilityRejected = false;
       const coordinator = createPartnerMutationController({
         valid: async () => {
           if (!current()) return false;
@@ -113,12 +122,22 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
           } catch { if (current()) { loader.clear(); setMutationState("uncertain"); } return false; }
         },
         refresh: async () => { await loader.load(current(), true); return current() && loader.getSnapshot().status === "ready" && !loader.getSnapshot().refreshFailed; },
-        publish: setMutationState,
-        rejectionFeedback: setPartnerSubmissionFeedback,
+        publish: next => { refreshConfirmed = next === "confirmed"; setMutationState(next); },
+        rejectionFeedback: message => setPartnerSubmissionFeedback(syntheticEligibilityRejected ? "Parceiro inativo ou indisponível. Escolha um parceiro ativo para associar, publicar ou ativar a oferta." : message),
       });
       mutation.current = coordinator;
       const write = async () => {
         const options = attempt.options;
+        if (offerCommand && availability) {
+          const existing = "id" in offerCommand ? loader.getSnapshot().offers.find(row => row.id === offerCommand.id) : undefined;
+          const association = offerCommand.kind === "save" ? offerCommand.content.partnerId : existing?.partnerId;
+          const requiresEligible = offerCommand.kind === "activate" || (offerCommand.kind === "enabled" && offerCommand.enabled)
+            || (offerCommand.kind === "save" && (offerCommand.publish || (!existing && !!association) || (!!existing && existing.partnerId !== association)));
+          if (requiresEligible && (!association || !availability.isEligible(association))) {
+            syntheticEligibilityRejected = true;
+            throw new MutationError("domain");
+          }
+        }
         if (offerCommand) return dispatchOfferCommand(offersWriteRepository, offerCommand, loader.getSnapshot(), options);
         if (operation === "create" && content) return partnersWriteRepository.create(content, options);
         if (operation === "update" && id && content) return partnersWriteRepository.update(id, content, options);
@@ -159,11 +178,15 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
           throw error;
         } finally { setDurableVersion(value => value + 1); }
       });
-      if (result && current()) navigate(offerCommand ? "/offers" : "/partners");
+      if (result && current()) {
+        if (refreshConfirmed) setMutationNotice(mutationSuccessNotice(offerCommand ? "offer" : "partner",
+          offerCommand ? offerCommand.kind === "save" ? offerCommand.id === null ? "create" : "update" : offerCommand.kind : operation));
+        navigate(offerCommand ? "/offers" : "/partners");
+      }
     } catch { if (current()) setMutationState("rejected"); }
     finally { if (!current()) setMutationState("uncertain"); busy.current = false; }
   }
-  return <Context.Provider value={{ ...visible, mutationState, partnerSubmissionFeedback, partnerCreateBlocked, offerCreateBlocked, refreshData, mutatePartner, mutateOffer: command => mutatePartner("create", undefined, undefined, command) }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ ...visible, mutationState, mutationNotice, dismissMutationNotice: () => setMutationNotice(null), partnerSubmissionFeedback, partnerCreateBlocked, offerCreateBlocked, refreshData, mutatePartner, mutateOffer: command => mutatePartner("create", undefined, undefined, command) }}>{children}</Context.Provider>;
 }
 export function CmsReadNotice() {
   const { status } = useCmsData();

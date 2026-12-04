@@ -1,6 +1,8 @@
+import { useConfirmedListScroll } from "../presentation/useConfirmedListScroll";
+import { SuccessToast } from "../presentation/SuccessToast";
 import { navigate } from "../../../app/routes";
 import { useState } from "react";
-import { Button, FilterGroup, Input, Pagination, Toast } from "@ftomoda/spectra-design-system";
+import { Button, FilterGroup, Input, Pagination } from "@ftomoda/spectra-design-system";
 import { Plus, Search } from "lucide-react";
 import { PageHeader } from "../../../components/PageHeader";
 import { CmsReadNotice } from "../../../app/CmsData";
@@ -9,15 +11,18 @@ import { countPartnerOffers, derivePartners, filterPartners, listFilters, PAGE_S
 import type { PartnerFilter } from "../list";
 import { PartnersTable } from "../components/PartnersTable";
 import "../../../components/listings.css";
+import { useSyntheticPartnerAvailability } from "../presentation/availability";
 import "../partners.css";
 import type { PartnerNotice } from "./CreatePartnerPage";
 
 export function PartnerListPage({ notice, onDismissNotice }: { notice: PartnerNotice | null; onDismissNotice: () => void }) {
+  const listRef = useConfirmedListScroll("partners");
   const { partners, offers, status, mutationState } = useCmsData();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<PartnerFilter>("all");
   const [page, setPage] = useState(() => notice ? Math.floor(Math.max(0, partners.findIndex(partner => partner.id === notice.partnerId)) / PAGE_SIZE) + 1 : 1);
-  const searched = searchPartners(derivePartners(partners, offers), query);
+  const availability = useSyntheticPartnerAvailability();
+  const searched = searchPartners(derivePartners(partners, offers).map(partner => availability ? { ...partner, status: availability.isEligible(partner.id) ? "active" as const : "inactive" as const } : partner), query);
   const filtered = filterPartners(searched, filter);
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const currentPage = Math.min(page, Math.max(1, totalPages));
@@ -27,8 +32,8 @@ export function PartnerListPage({ notice, onDismissNotice }: { notice: PartnerNo
   const summary = `Mostrando ${filtered.length ? start + 1 : 0}-${start + visible.length} de ${filtered.length} parceiros`;
 
   if (status !== "ready") return <CmsReadNotice />;
-  return <div className="cms-list partner-list">
-    {notice && <Toast key={notice.partnerId} className="creation-toast" variant={notice.variant} title={notice.title} description={notice.description} aria-live="polite" closeLabel="Fechar notificação" onDismiss={onDismissNotice} />}
+  return <div ref={listRef} className="cms-list partner-list">
+    {notice && <SuccessToast key={notice.partnerId} className="creation-toast" notification={notice} title={notice.title} description={notice.description} aria-live="polite" closeLabel="Fechar notificação" onDismiss={onDismissNotice} />}
     <PageHeader title="PARCEIROS" description="Gerencie os parceiros e suas ofertas" className="partner-list-header"
       actions={<Button leadingIcon={<Plus size={16} aria-hidden="true" />} disabled={mutationState === "pending" || mutationState === "uncertain" || mutationState === "refresh-failed"} onClick={() => navigate("/partners/new")}>Adicionar parceiro</Button>} />
     <p role="status">Logos e verificação permanecem indisponíveis.</p>

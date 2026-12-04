@@ -1,6 +1,8 @@
+import { useConfirmedListScroll } from "../../partners/presentation/useConfirmedListScroll";
+import { SuccessToast } from "../../partners/presentation/SuccessToast";
 import { navigate } from "../../../app/routes";
 import { useState } from "react";
-import { Button, FilterGroup, Input, Pagination, Toast } from "@ftomoda/spectra-design-system";
+import { Button, FilterGroup, Input, Pagination } from "@ftomoda/spectra-design-system";
 import { Plus, Search } from "lucide-react";
 import { PageHeader } from "../../../components/PageHeader";
 import { CmsReadNotice } from "../../../app/CmsData";
@@ -14,6 +16,7 @@ import "../offers.css";
 import "../create-offer.css";
 
 export function OfferListPage({ notice, onDismissNotice }: { notice: OfferNotice | null; onDismissNotice: () => void }) {
+  const listRef = useConfirmedListScroll("offers");
   const { offers, partners, status, mutationState } = useCmsData();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<OfferFilter>("all");
@@ -28,8 +31,8 @@ export function OfferListPage({ notice, onDismissNotice }: { notice: OfferNotice
   const summary = `Mostrando ${filtered.length ? start + 1 : 0}-${start + visible.length} de ${filtered.length} ofertas`;
 
   if (status !== "ready") return <CmsReadNotice />;
-  return <div className="cms-list offer-list" style={{ position: "relative" }}>
-    {notice && <Toast key={notice.offerId} className="creation-toast" variant={notice.variant} title={notice.title} description={notice.description} aria-live="polite" closeLabel="Fechar notificação" onDismiss={onDismissNotice} />}
+  return <div ref={listRef} className="cms-list offer-list" style={{ position: "relative" }}>
+    {notice && <SuccessToast key={notice.offerId} className="creation-toast" notification={notice} title={notice.title} description={notice.description} aria-live="polite" closeLabel="Fechar notificação" onDismiss={onDismissNotice} />}
     <PageHeader title="OFERTAS" description="Gerencie as ofertas dos parceiros" className="offer-list-header"
       actions={<Button leadingIcon={<Plus size={16} aria-hidden="true" />} disabled={mutationState === "pending" || mutationState === "uncertain" || mutationState === "refresh-failed"} onClick={() => navigate("/offers/new")}>Criar oferta</Button>} />
     <p role="status">Logos e verificação permanecem indisponíveis.</p>

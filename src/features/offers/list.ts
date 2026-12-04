@@ -18,7 +18,7 @@ export const listFilters = [
   { value: "expired", label: "Expirados" },
 ] as const;
 export type OfferFilter = typeof listFilters[number]["value"];
-export const PAGE_SIZE = 4; // Matches the currently designed first page; provisional.
+export const PAGE_SIZE = 10; // Confirmed product decision: fixed records per page.
 
 function normalize(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();

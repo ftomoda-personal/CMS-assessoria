@@ -13,7 +13,7 @@
     "test:backend": "node --test tests/cms-backend-boundary.test.ts"
   },
   "dependencies": {
-    "@ftomoda/spectra-design-system": "file:vendor/ftomoda-spectra-design-system-0.1.1.tgz",
+    "@ftomoda/spectra-design-system": "file:vendor/ftomoda-spectra-design-system-0.1.1-datepicker-74b9fbc.tgz",
     "@supabase/supabase-js": "2.117.2",
     "lucide-react": "^1.46.0",
     "pg": "8.23.0",

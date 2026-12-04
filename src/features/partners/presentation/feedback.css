@@ -1,0 +1,6 @@
+/* Partners/Offers only; shared Toast and approved user fixtures remain untouched. */
+main:has(> .cms-mutation-feedback) { position: relative; }
+.cms-mutation-toast { position: absolute; top: calc(var(--spacing-1) + var(--stroke-default)); right: var(--spacing-12); width: min(484px, calc(100% - 2 * var(--spacing-12))); z-index: 2; }
+@media (min-width: 601px) and (max-width: 1063px) { .cms-mutation-toast { right: var(--spacing-6); width: min(484px, calc(100% - 2 * var(--spacing-6))); } }
+@media (max-width: 600px) { .cms-mutation-toast { position: relative; top: auto; right: auto; width: 100%; margin-bottom: var(--spacing-4); } }
+.offer-form .spectra-date-picker { max-width: 100%; }

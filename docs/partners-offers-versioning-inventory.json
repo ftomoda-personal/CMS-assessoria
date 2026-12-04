@@ -1,0 +1,596 @@
+{
+  "classification": "PARTNERS_OFFERS_PRESENTATION = CLOSED_PASS",
+  "branch": "staging/current-account",
+  "head": "2e441c0c0e0408fe1014c6c50355d65eea149ef1",
+  "localRemoteTrackingRefs": [
+    "origin c7bb50aa48c9eeff10abc758e2510dcc6c2befe8",
+    "origin/main c7bb50aa48c9eeff10abc758e2510dcc6c2befe8",
+    "origin/staging/current-account 2e441c0c0e0408fe1014c6c50355d65eea149ef1"
+  ],
+  "remoteVerification": "No fetch or remote query; refs are locally known snapshots only.",
+  "staged": [],
+  "unstagedTracked": [
+    "package-lock.json",
+    "package.json",
+    "src/app/CmsData.tsx",
+    "src/app/useCmsData.ts",
+    "src/features/offers/components/OfferForm.tsx",
+    "src/features/offers/list.ts",
+    "src/features/offers/pages/OfferListPage.tsx",
+    "src/features/partners/components/PartnerForm.tsx",
+    "src/features/partners/components/PartnerMutationNotice.tsx",
+    "src/features/partners/create-partner.css",
+    "src/features/partners/pages/PartnerListPage.tsx"
+  ],
+  "candidates": [
+    {
+      "path": "docs/partners-offers-commit-proposal.md",
+      "status": "untracked",
+      "summary": "Proposta exclusiva de versionamento e pré-requisitos de fixtures, sem staging."
+    },
+    {
+      "path": "docs/partners-offers-integrated-validation.md",
+      "status": "untracked",
+      "summary": "Histórico, aprovações 36/36, encerramento sintético e limites operacionais."
+    },
+    {
+      "path": "docs/partners-offers-versioning-inventory.json",
+      "status": "untracked",
+      "summary": "Inventário exato de candidatos, exclusões e estado Git conhecido localmente."
+    },
+    {
+      "path": "docs/spectra-datepicker-evolution-proposal.md",
+      "status": "untracked",
+      "summary": "Preserva proposta histórica e registra integração/commit definitivo."
+    },
+    {
+      "path": "package-lock.json",
+      "status": "unstaged tracked",
+      "summary": "Sincroniza caminho local e integridade SHA-512 somente do Spectra."
+    },
+    {
+      "path": "package.json",
+      "status": "unstaged tracked",
+      "summary": "Aponta a dependência Spectra existente ao tgz seletivo definitivo, sem novas dependências."
+    },
+    {
+      "path": "scripts/package-spectra-datepicker-final.py",
+      "status": "untracked",
+      "summary": "Rebuild seletivo offline em tmp a partir de Git e guarda de equivalência antes de empacotar."
+    },
+    {
+      "path": "src/app/CmsData.tsx",
+      "status": "unstaged tracked",
+      "summary": "Propaga sucesso confirmado após refresh e protege elegibilidade opt-in da apresentação sintética."
+    },
+    {
+      "path": "src/app/useCmsData.ts",
+      "status": "unstaged tracked",
+      "summary": "Expõe aviso de sucesso e dispensa ao consumidor de apresentação."
+    },
+    {
+      "path": "src/features/offers/components/OfferForm.tsx",
+      "status": "unstaged tracked",
+      "summary": "Integra DatePicker aprovado, entrada/validade/dirty state, limites, descarte e elegibilidade."
+    },
+    {
+      "path": "src/features/offers/list.ts",
+      "status": "unstaged tracked",
+      "summary": "Paginação aprovada de dez ofertas por página."
+    },
+    {
+      "path": "src/features/offers/pages/OfferListPage.tsx",
+      "status": "unstaged tracked",
+      "summary": "Toast local e chegada confirmada com retorno ao topo; mantém listagem existente."
+    },
+    {
+      "path": "src/features/offers/useBusinessToday.ts",
+      "status": "untracked",
+      "summary": "Referência civil São Paulo e atualização dos limites na virada do dia."
+    },
+    {
+      "path": "src/features/partners/components/PartnerForm.tsx",
+      "status": "unstaged tracked",
+      "summary": "Status sintético, contagens de cascata/cancelamento, largura por conteúdo, descarte e feedback."
+    },
+    {
+      "path": "src/features/partners/components/PartnerMutationNotice.tsx",
+      "status": "unstaged tracked",
+      "summary": "Toast único de sucesso e limpeza por navegação, preservando erros/incerteza."
+    },
+    {
+      "path": "src/features/partners/create-partner.css",
+      "status": "unstaged tracked",
+      "summary": "Alinha ação de disponibilidade por conteúdo, sem alterar tokens."
+    },
+    {
+      "path": "src/features/partners/pages/PartnerListPage.tsx",
+      "status": "unstaged tracked",
+      "summary": "Disponibilidade consistente, Toast e retorno ao topo após salvamento."
+    },
+    {
+      "path": "src/features/partners/presentation/SuccessToast.tsx",
+      "status": "untracked",
+      "summary": "Duração de cinco segundos para sucessos; pausa, dispensa e cleanup de timers."
+    },
+    {
+      "path": "src/features/partners/presentation/availability.ts",
+      "status": "untracked",
+      "summary": "Contrato de apresentação opt-in da disponibilidade exclusivamente sintética."
+    },
+    {
+      "path": "src/features/partners/presentation/feedback.css",
+      "status": "untracked",
+      "summary": "Posicionamento aprovado de feedback nos breakpoints existentes."
+    },
+    {
+      "path": "src/features/partners/presentation/feedback.ts",
+      "status": "untracked",
+      "summary": "Textos de sucesso e marca de chegada somente para criação/edição."
+    },
+    {
+      "path": "src/features/partners/presentation/useConfirmedListScroll.ts",
+      "status": "untracked",
+      "summary": "Reset pontual após montagem da lista, uma vez por aviso confirmado."
+    },
+    {
+      "path": "tests/browser/config.ts",
+      "status": "untracked",
+      "summary": "Configuração fake-only em loopback e chave claramente sintética, usada pelo alias da prévia; sem imports ou env."
+    },
+    {
+      "path": "tests/browser/fakeClient.ts",
+      "status": "untracked",
+      "summary": "Transporte PostgREST inteiramente em memória e sessão/guardas sintéticas necessárias ao App e às mutações da prévia; sem fetch de rede."
+    },
+    {
+      "path": "tests/browser/fakeCurrentAccount.ts",
+      "status": "untracked",
+      "summary": "Adapter em memória da conta atual, necessário à fronteira de conta do App integrado; não cria cliente/socket operacional."
+    },
+    {
+      "path": "tests/browser/partners-offers/client.ts",
+      "status": "untracked",
+      "summary": "Transporte em memória, relógio e política sintética de disponibilidade/cancelamento com histórico."
+    },
+    {
+      "path": "tests/browser/partners-offers/complementary.cjs",
+      "status": "untracked",
+      "summary": "Regressões dirigidas C1–C6 de feedback, elegibilidade, status e teclado."
+    },
+    {
+      "path": "tests/browser/partners-offers/datepicker-final-sync.cjs",
+      "status": "untracked",
+      "summary": "Regressão final pontual de entrada, validade, limites/foco, chevrons e salvamento."
+    },
+    {
+      "path": "tests/browser/partners-offers/datepicker-integration.cjs",
+      "status": "untracked",
+      "summary": "Campanha histórica da integração de entrada manual e limites do DatePicker."
+    },
+    {
+      "path": "tests/browser/partners-offers/final-action-accessibility.cjs",
+      "status": "untracked",
+      "summary": "Doze percursos listagem → edição → ações elegíveis por teclado."
+    },
+    {
+      "path": "tests/browser/partners-offers/fixture.css",
+      "status": "untracked",
+      "summary": "Estilos locais dos controles de laboratório."
+    },
+    {
+      "path": "tests/browser/partners-offers/fixture.html",
+      "status": "untracked",
+      "summary": "Entrada HTML da prévia integrada sintética."
+    },
+    {
+      "path": "tests/browser/partners-offers/fixture.tsx",
+      "status": "untracked",
+      "summary": "Composição isolada e controles externos de dados/resultado sintéticos."
+    },
+    {
+      "path": "tests/browser/partners-offers/integration.cjs",
+      "status": "untracked",
+      "summary": "Fluxos vinculados e matriz responsiva histórica; opção somente funcional."
+    },
+    {
+      "path": "tests/browser/partners-offers/interaction-navigation.cjs",
+      "status": "untracked",
+      "summary": "Regressões D1/D2/D4/D5 selecionáveis por frente."
+    },
+    {
+      "path": "tests/browser/partners-offers/refinements.cjs",
+      "status": "untracked",
+      "summary": "Regressões R1–R6 preservadas, com resolução de módulos HMR."
+    },
+    {
+      "path": "tests/browser/partners-offers/schedule-policy.cjs",
+      "status": "untracked",
+      "summary": "Política aprovada de cancelamento, contagens, histórico e reativação."
+    },
+    {
+      "path": "tests/browser/partners-offers/tsconfig.json",
+      "status": "untracked",
+      "summary": "Typecheck dirigido da composição e teste de fixture."
+    },
+    {
+      "path": "tests/browser/partners-offers/vite.config.ts",
+      "status": "untracked",
+      "summary": "Loopback estrito, sem env, aliases de transporte e CSP sem destinos externos."
+    },
+    {
+      "path": "tests/partners-offers-fixture.test.ts",
+      "status": "untracked",
+      "summary": "Regressões de transporte sintético, elegibilidade, cascata, cancelamento e histórico."
+    },
+    {
+      "path": "tests/spectra-datepicker-integration.test.ts",
+      "status": "untracked",
+      "summary": "Proveniência definitiva, equivalência de bytes, tipos, integridade e adapters civis reais."
+    },
+    {
+      "path": "vendor/ftomoda-spectra-design-system-0.1.1-datepicker-56000b3-boundary-focus.tgz",
+      "status": "untracked",
+      "summary": "Artefato humano aprovado anterior, preservado como referência histórica e comparação."
+    },
+    {
+      "path": "vendor/ftomoda-spectra-design-system-0.1.1-datepicker-74b9fbc.tgz",
+      "status": "untracked",
+      "summary": "Artefato definitivo seletivo; distribuição idêntica, proveniência do commit versionado."
+    },
+    {
+      "path": "vendor/spectra-datepicker-boundary-focus.patch",
+      "status": "untracked",
+      "summary": "Patch histórico; não é aplicado pelo build definitivo nem dependência funcional corrente."
+    }
+  ],
+  "untrackedIncrementCandidates": [
+    "docs/partners-offers-commit-proposal.md",
+    "docs/partners-offers-integrated-validation.md",
+    "docs/partners-offers-versioning-inventory.json",
+    "docs/spectra-datepicker-evolution-proposal.md",
+    "scripts/package-spectra-datepicker-final.py",
+    "src/features/offers/useBusinessToday.ts",
+    "src/features/partners/presentation/SuccessToast.tsx",
+    "src/features/partners/presentation/availability.ts",
+    "src/features/partners/presentation/feedback.css",
+    "src/features/partners/presentation/feedback.ts",
+    "src/features/partners/presentation/useConfirmedListScroll.ts",
+    "tests/browser/config.ts",
+    "tests/browser/fakeClient.ts",
+    "tests/browser/fakeCurrentAccount.ts",
+    "tests/browser/partners-offers/client.ts",
+    "tests/browser/partners-offers/complementary.cjs",
+    "tests/browser/partners-offers/datepicker-final-sync.cjs",
+    "tests/browser/partners-offers/datepicker-integration.cjs",
+    "tests/browser/partners-offers/final-action-accessibility.cjs",
+    "tests/browser/partners-offers/fixture.css",
+    "tests/browser/partners-offers/fixture.html",
+    "tests/browser/partners-offers/fixture.tsx",
+    "tests/browser/partners-offers/integration.cjs",
+    "tests/browser/partners-offers/interaction-navigation.cjs",
+    "tests/browser/partners-offers/refinements.cjs",
+    "tests/browser/partners-offers/schedule-policy.cjs",
+    "tests/browser/partners-offers/tsconfig.json",
+    "tests/browser/partners-offers/vite.config.ts",
+    "tests/partners-offers-fixture.test.ts",
+    "tests/spectra-datepicker-integration.test.ts",
+    "vendor/ftomoda-spectra-design-system-0.1.1-datepicker-56000b3-boundary-focus.tgz",
+    "vendor/ftomoda-spectra-design-system-0.1.1-datepicker-74b9fbc.tgz",
+    "vendor/spectra-datepicker-boundary-focus.patch"
+  ],
+  "preexistingUntrackedExcluded": [
+    "1719530a08873448bfbf7ce331081facd0489e4e0f2e1acce64cf987c5875715-2026-10-28-17-45-41-2484eb5e5ddb4694a52eccc21386efe2.zip",
+    "XPTO_CMS_historico_consolidado_2026-10-28.md",
+    "docs/cms-admission-foundation-batch.md",
+    "docs/cms-revocation-core-batch.md",
+    "docs/f07-disposable-auth-laboratory-plan-2026-10-28.md",
+    "docs/f07-laboratory-readiness-security-review-2026-10-28.md",
+    "docs/f07-security-architecture-decisions-2026-10-28.md",
+    "docs/f10-postgres-qualification-2026-10-28.md",
+    "docs/f10-postgres-runtime-2026-10-28.md",
+    "docs/i-01-account-foundation.md",
+    "docs/i-03e-staging-qualification.md",
+    "docs/l-02b-activation.md",
+    "docs/mvp-batch-2-release-manifest.md",
+    "docs/mvp-functional-readiness-audit.md",
+    "docs/phase-12b-5-6a-auth-ui.md",
+    "docs/phase-12b-5-6b-2a-recovery-isolation.md",
+    "docs/phase-12b-5-6b-2b-password-recovery-integration.md",
+    "docs/phase-12b-5-6b-2c-supabase-configuration-security-audit.md",
+    "docs/phase-12b-5-6b-3a-server-side-security-assessment.md",
+    "docs/phase-12b-5-6b-3b-administrative-admission-specification.md",
+    "docs/phase-12b-5-6b-3c-auth-protocol-lab.md",
+    "docs/phase-12b-5-6b-3d-genuine-local-auth-lab.md",
+    "docs/phase-12b-5-6b-3e-laboratory-shutdown.md",
+    "docs/phase-12b-5-6b-3e-r-static-admission-review.md",
+    "docs/phase-12b-5-6b-3e-s1-static-infrastructure-corrections.md",
+    "docs/phase-12b-5-6b-3e-s2a-trusted-admission-design.md",
+    "docs/phase-12b-5-6b-3e-s2a1-architectural-decision-record.md",
+    "docs/phase-12b-5-6b-3e-s2b-trusted-admission-static-implementation.md",
+    "docs/phase-12b-5-6b-3e-s2b1-static-security-integration-audit.md",
+    "docs/phase-12b-5-6b-3e-s2b2-static-integration-corrections.md",
+    "docs/phase-12b-5-6b-3e-s2c-controlled-validation-plan.md",
+    "docs/phase-12b-5-6b-3e-v0a-offline-syntax-validation.md",
+    "docs/phase-12b-5-6b-3e-v0bc-a1-alternative-isolation-architecture-assessment.md",
+    "docs/phase-12b-5-6b-3e-v0bc-a2-linux-enforcement-evidence-review.md",
+    "docs/phase-12b-5-6b-3e-v0bc-a3-linux-worker-supervisor-architecture-design.md",
+    "docs/phase-12b-5-6b-3e-v0bc-a4-independent-static-security-review.md",
+    "docs/phase-12b-5-6b-3e-v0bc-a5-gate-evidence-supervision-continuity-contract.md",
+    "docs/phase-12b-5-6b-3e-v0bc-a6-linux-environment-feasibility.md",
+    "docs/phase-12b-5-6b-3e-v0bc-p1-exec-reexec-probe-preparation.md",
+    "docs/phase-12b-5-6b-3e-v0bc-s1-d1-prepare-operational-tool-decision.md",
+    "docs/phase-12b-5-6b-3e-v0bc-s1-static-import-safety-audit.md",
+    "docs/phase-12b-5-6b-3e-v0bd-isolation-security-contract-review.md",
+    "docs/phase-12b-5-6b-3e-v0bd1-alternative-contract-adr.md",
+    "docs/phase-12b-5-6b-3e-v0bi-isolation-feasibility-review.md",
+    "docs/phase-12b-5-6b-3e-v0bp-controlled-import-harness-preparation.md",
+    "docs/synthetic-preview-preparation.md",
+    "docs/vercel-function-packaging-fix.md",
+    "experiments/auth-admission-enforcement/README.md",
+    "experiments/auth-admission-enforcement/STATIC-CORRECTIONS.md",
+    "experiments/auth-admission-enforcement/auth_response_validation.mjs",
+    "experiments/auth-admission-enforcement/bootstrap_poc.py",
+    "experiments/auth-admission-enforcement/cleanup.json",
+    "experiments/auth-admission-enforcement/components.json",
+    "experiments/auth-admission-enforcement/control.py",
+    "experiments/auth-admission-enforcement/diagnostics.py",
+    "experiments/auth-admission-enforcement/docker-images-3e.tar.gz",
+    "experiments/auth-admission-enforcement/finish.py",
+    "experiments/auth-admission-enforcement/isolation.json",
+    "experiments/auth-admission-enforcement/issuance-policy.json",
+    "experiments/auth-admission-enforcement/issuer.py",
+    "experiments/auth-admission-enforcement/poc.mjs",
+    "experiments/auth-admission-enforcement/poc.sql",
+    "experiments/auth-admission-enforcement/preflight.md",
+    "experiments/auth-admission-enforcement/prepare.py",
+    "experiments/auth-admission-enforcement/protocol.sql",
+    "experiments/auth-admission-enforcement/run.mjs",
+    "experiments/auth-admission-enforcement/runtime-record.json",
+    "experiments/auth-admission-enforcement/scope-before.json",
+    "experiments/auth-admission-enforcement/shutdown-scope.json",
+    "experiments/auth-admission-enforcement/shutdown.json",
+    "experiments/auth-admission-enforcement/shutdown.py",
+    "experiments/auth-admission-enforcement/sql_transport.py",
+    "experiments/auth-admission-enforcement/storage.py",
+    "experiments/auth-admission-enforcement/trusted_issuance.mjs",
+    "experiments/auth-admission-enforcement/tunnel.py",
+    "experiments/auth-admission-local/README.md",
+    "experiments/auth-admission-local/cleanup.json",
+    "experiments/auth-admission-local/components.json",
+    "experiments/auth-admission-local/control.py",
+    "experiments/auth-admission-local/finish.py",
+    "experiments/auth-admission-local/isolation.json",
+    "experiments/auth-admission-local/poc.mjs",
+    "experiments/auth-admission-local/poc.sql",
+    "experiments/auth-admission-local/prepare.py",
+    "experiments/auth-admission-local/protocol-results.json",
+    "experiments/auth-admission-local/protocol.sql",
+    "experiments/auth-admission-local/results.json",
+    "experiments/auth-admission-local/run.mjs",
+    "experiments/auth-admission-local/runtime-record.json",
+    "experiments/auth-admission-local/tunnel.py",
+    "experiments/auth-admission-local/validation.json",
+    "experiments/auth-admission/README.md",
+    "experiments/auth-admission/environment-evidence.json",
+    "experiments/auth-admission/inspect-environment.py",
+    "experiments/auth-admission/scope-evidence.json",
+    "experiments/auth-admission/sdk-evidence.json",
+    "experiments/auth-admission/sdk-protocol-lab.mjs",
+    "experiments/auth-admission/source-evidence.json",
+    "experiments/auth-admission/validate-evidence.mjs",
+    "experiments/f07-auth-offline/README.md",
+    "experiments/f07-auth-offline/binding-assertions.test.ts",
+    "experiments/f07-auth-offline/binding-assertions.ts",
+    "experiments/f07-auth-offline/channels.json",
+    "experiments/f07-auth-offline/contracts.ts",
+    "experiments/f07-auth-offline/evidence-snapshot.test.ts",
+    "experiments/f07-auth-offline/evidence-snapshot.ts",
+    "experiments/f07-auth-offline/evidence-validator.test.ts",
+    "experiments/f07-auth-offline/evidence-validator.ts",
+    "experiments/f07-auth-offline/evidence.ts",
+    "experiments/f07-auth-offline/harness.ts",
+    "experiments/f07-auth-offline/increment-2-review.md",
+    "experiments/f07-auth-offline/increment-3-1-regressions.md",
+    "experiments/f07-auth-offline/increment-3-1-review.md",
+    "experiments/f07-auth-offline/increment-3-2-review.md",
+    "experiments/f07-auth-offline/increment-3-review.md",
+    "experiments/f07-auth-offline/increment-4a-review.md",
+    "experiments/f07-auth-offline/increment-4a-test-matrix.md",
+    "experiments/f07-auth-offline/increment-4b-e2p-isolated-execution-protocol.md",
+    "experiments/f07-auth-offline/increment-4b-e2p1-technical-specification.md",
+    "experiments/f07-auth-offline/increment-4b-e2r-static-review.md",
+    "experiments/f07-auth-offline/increment-4b-e2s-safeguards-assessment.md",
+    "experiments/f07-auth-offline/increment-4b-execution-plan.md",
+    "experiments/f07-auth-offline/increment-4b-p1-environment-verification.md",
+    "experiments/f07-auth-offline/increment-4b-p1-r1-docker-runtime-discovery.md",
+    "experiments/f07-auth-offline/increment-4b-p1-r1r-filesystem-recovery.md",
+    "experiments/f07-auth-offline/increment-4b-p1a-runtime-architecture-decision.md",
+    "experiments/f07-auth-offline/increment-4b-p1br-colima-environment-recovery.md",
+    "experiments/f07-auth-offline/increment-4b-review.md",
+    "experiments/f07-auth-offline/profile.template.json",
+    "experiments/f07-auth-offline/scenarios.ts",
+    "experiments/f07-auth-offline/test-fixtures.ts",
+    "experiments/f07-auth-offline/zero-sid-remediation.md",
+    "experiments/f10-postgres-qualification/cleanup.json",
+    "experiments/f10-postgres-qualification/cleanup.py",
+    "experiments/f10-postgres-qualification/concurrency.py",
+    "experiments/f10-postgres-qualification/connection-loss.json",
+    "experiments/f10-postgres-qualification/connection-loss.py",
+    "experiments/f10-postgres-qualification/database-transcript.json",
+    "experiments/f10-postgres-qualification/persistence.py",
+    "experiments/f10-postgres-qualification/run.py",
+    "experiments/f10-postgres-qualification/source-hashes.json",
+    "experiments/f10-postgres-runtime/baseline-hashes.json",
+    "experiments/f10-postgres-runtime/bootstrap.py",
+    "experiments/f10-postgres-runtime/child.ts",
+    "experiments/f10-postgres-runtime/cleanup.json",
+    "experiments/f10-postgres-runtime/cleanup.py",
+    "experiments/f10-postgres-runtime/concurrency.py",
+    "experiments/f10-postgres-runtime/database-transcript.json",
+    "experiments/f10-postgres-runtime/dependency-impact.json",
+    "experiments/f10-postgres-runtime/fixture.ts",
+    "experiments/f10-postgres-runtime/reset.py",
+    "experiments/f10-postgres-runtime/runtime-evidence-first-attempt.json",
+    "experiments/f10-postgres-runtime/runtime-evidence.json",
+    "experiments/f10-postgres-runtime/runtime.test.ts",
+    "experiments/f10-postgres-runtime/source-hashes.json",
+    "experiments/f10-postgres-runtime/tsconfig.json",
+    "experiments/f10-postgres-runtime/validation.json",
+    "scripts/build-synthetic-preview.mjs",
+    "scripts/prepare-synthetic-preview.mjs",
+    "scripts/synthetic-preview.mjs",
+    "server/als/F10.md",
+    "server/als/POSTGRES.md",
+    "server/als/README.md",
+    "server/als/RUNTIME.md",
+    "server/als/admissionContracts.ts",
+    "server/als/logout.ts",
+    "server/als/pgConnector.ts",
+    "server/als/recovery.ts",
+    "server/als/revocation.ts",
+    "server/als/sql/provision-f10-runtime.sql",
+    "server/cms/accountAuthority.ts",
+    "server/cms/postgresStudentProvisioning.ts",
+    "server/cms/sql/enforce-current-administrative-access.sql",
+    "server/cms/sql/provision-student-operations.sql",
+    "server/cms/studentProvisioning.ts",
+    "server/cms/studentRegistrationComposition.ts",
+    "server/cms/supabaseStudentInvitationGateway.ts",
+    "supabase/migrations/20261027000000_mvp_disable_partner_logo_mutations.sql",
+    "supabase/migrations/20261027010000_cms_admission_foundation.sql",
+    "supabase/migrations/20261027020000_cms_revocation_core.sql",
+    "supabase/migrations/20261028000000_cms_revocation_journal.sql",
+    "supabase/tests/cms-administrative-reader/qualification.sql",
+    "supabase/tests/cms-admission-foundation/catalog.sql",
+    "supabase/tests/cms-admission-foundation/contracts.sql",
+    "supabase/tests/cms-revocation-core/catalog.sql",
+    "supabase/tests/cms-revocation-core/contracts.sql",
+    "supabase/tests/cms-revocation-core/delete-reinsert.spec",
+    "supabase/tests/cms-revocation-core/revoke-after-issuance.spec",
+    "supabase/tests/cms-revocation-core/stale-issuance.spec",
+    "supabase/tests/cms-revocation-journal/catalog.sql",
+    "supabase/tests/cms-revocation-journal/contracts.sql",
+    "supabase/tests/cms-revocation-journal/issuance-revocation.spec",
+    "supabase/tests/cms-revocation-journal/reservation.spec",
+    "supabase/tests/cms-student-provisioning/qualification.sql",
+    "tests/account-foundation.test.ts",
+    "tests/als-f07.test.ts",
+    "tests/als-f10.test.ts",
+    "tests/als-pg-connector.test.ts",
+    "tests/als-postgres.test.ts",
+    "tests/auth-ui.test.ts",
+    "tests/browser-boundary.test.ts",
+    "tests/browser/README.md",
+    "tests/browser/auth-fixture.html",
+    "tests/browser/auth-fixture.tsx",
+    "tests/browser/controls.ts",
+    "tests/browser/recovery-integration-fixture.html",
+    "tests/browser/recovery-integration-fixture.tsx",
+    "tests/browser/recovery-integration.cjs",
+    "tests/browser/recovery-isolation.cjs",
+    "tests/browser/recovery-sdk-fixture.html",
+    "tests/browser/recovery-sdk-fixture.tsx",
+    "tests/browser/responsive-auth.cjs",
+    "tests/browser/responsive-listings.cjs",
+    "tests/browser/responsive-navigation.cjs",
+    "tests/browser/responsive-offer-forms.cjs",
+    "tests/browser/responsive-partner-forms.cjs",
+    "tests/browser/synthetic-preview.cjs",
+    "tests/browser/vite.config.ts",
+    "tests/cms-account-authority.test.ts",
+    "tests/cms-administrative-account-reader.test.ts",
+    "tests/cms-admission-foundation.test.ts",
+    "tests/cms-postgres-student-provisioning.test.ts",
+    "tests/cms-revocation-core.test.ts",
+    "tests/cms-student-provisioning.test.ts",
+    "tests/cms-student-registration-composition.test.ts",
+    "tests/cms-supabase-account-authority.test.ts",
+    "tests/cms-supabase-student-invitation-gateway.test.ts",
+    "tests/durable-create-guard.test.ts",
+    "tests/joint-data.test.ts",
+    "tests/lifecycle-regression.test.ts",
+    "tests/offer-commands.test.ts",
+    "tests/offer-form-contracts.test.ts",
+    "tests/partner-mutation-ui.test.ts",
+    "tests/partner-submission-feedback.test.ts",
+    "tests/recovery-integration.test.ts",
+    "tests/recovery-isolation.test.ts",
+    "tests/synthetic-preview.test.ts"
+  ],
+  "sharedUntrackedPrerequisitesExcluded": [],
+  "commitPrerequisite": "Resolved: all three shared fixtures classified A and included explicitly under conditional user authorization. No B/C fixtures.",
+  "preservation": {
+    "initialUntrackedCount": 265,
+    "earlier260SnapshotCount": 260,
+    "earlier260StillPresent": true,
+    "initialFilesRemoved": []
+  },
+  "suggestedCommitMessage": "feat(partners-offers): finalize validated synthetic presentation",
+  "fixtureClassifications": [
+    {
+      "path": "tests/browser/config.ts",
+      "classification": "A",
+      "summary": "Configuração fake-only em loopback e chave claramente sintética, usada pelo alias da prévia; sem imports ou env.",
+      "dependencies": [],
+      "insideConsumers": [
+        "tests/browser/partners-offers/vite.config.ts (alias src/lib/supabase/config)"
+      ],
+      "outsideConsumers": [
+        "tests/browser/vite.config.ts (laboratório preexistente)"
+      ]
+    },
+    {
+      "path": "tests/browser/fakeClient.ts",
+      "classification": "A",
+      "summary": "Transporte PostgREST inteiramente em memória e sessão/guardas sintéticas necessárias ao App e às mutações da prévia; sem fetch de rede.",
+      "dependencies": [
+        "@supabase/postgrest-js (já presente no lockfile)"
+      ],
+      "insideConsumers": [
+        "tests/browser/partners-offers/client.ts",
+        "tests/browser/partners-offers/fixture.tsx",
+        "tests/browser/fakeCurrentAccount.ts"
+      ],
+      "outsideConsumers": [
+        "tests/browser/controls.ts",
+        "tests/browser/vite.config.ts",
+        "tests/browser/responsive-{listings,navigation,auth,offer-forms,partner-forms}.cjs",
+        "tests/browser/recovery-isolation.cjs",
+        "tests/browser-boundary.test.ts"
+      ]
+    },
+    {
+      "path": "tests/browser/fakeCurrentAccount.ts",
+      "classification": "A",
+      "summary": "Adapter em memória da conta atual, necessário à fronteira de conta do App integrado; não cria cliente/socket operacional.",
+      "dependencies": [
+        "tests/browser/fakeClient.ts",
+        "src/features/accounts/currentAccount.ts (tipo rastreado)"
+      ],
+      "insideConsumers": [
+        "tests/browser/partners-offers/vite.config.ts (alias src/lib/cms/currentAccountClient)"
+      ],
+      "outsideConsumers": [
+        "tests/browser/vite.config.ts (laboratório preexistente)"
+      ]
+    }
+  ],
+  "stateKind": "approved_pre_staging_manifest",
+  "selfSufficiency": {
+    "method": "Static import graph plus existing-dependency local checks; no clean-room execution claimed",
+    "modules": 83,
+    "importEdges": 258,
+    "missing": [],
+    "excludedLocalDependencies": [],
+    "sensitivePatternFindings": [],
+    "environmentPrerequisites": [
+      "Node >=24",
+      "existing dependencies from package-lock.json",
+      "existing Playwright runtime/Chrome via CMS_PLAYWRIGHT_PATH for browser scripts"
+    ],
+    "optionalPackagingPrerequisite": "Rebuilding vendor requires local sibling Spectra commit/toolchain; preview and tests consume the committed tgz and do not require the sibling repository."
+  },
+  "authorizedCommitMessage": "feat(partners-offers): finalize validated synthetic presentation",
+  "executionNote": "Approved pre-staging snapshot. Final commit hash and repository state are reported after the single commit, without a self-referential second commit."
+}

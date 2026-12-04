@@ -1,0 +1,28 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.CMS_PLAYWRIGHT_PATH||'playwright');
+const origin='http://127.0.0.1:4181';
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true});const page=await browser.newPage({viewport:{width:1400,height:700},timezoneId:'America/Sao_Paulo'});page.setDefaultTimeout(10000);
+ const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===origin||['data:','blob:'].includes(u.protocol))return r.continue();external.push(u.href);return r.abort();});
+ const button=name=>page.getByRole('button',{name,exact:true});const date=name=>page.getByRole('combobox',{name,exact:true});const iso=name=>page.locator(`input[type=hidden][name="${name}"]`).inputValue();const popup=()=>page.locator('.spectra-date-picker__popover:popover-open');const stable=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const state=()=>page.evaluate(async()=>{const url=(await(await fetch('/tests/browser/partners-offers/fixture.tsx')).text()).match(/from "(\/tests\/browser\/partners-offers\/client\.ts[^"]*)"/)[1];const {lab}=await import(url);return {offers:lab.offers,writes:lab.requests.filter(r=>r.startsWith('POST '))};});
+ try{
+  await page.clock.setFixedTime(new Date('2026-12-04T15:00:00Z'));const response=await page.goto(origin+'/offers/new');assert.equal(response.status(),200);await page.getByRole('form').waitFor();
+  await page.getByRole('combobox',{name:'Parceiro',exact:true}).click();await page.getByRole('option',{name:'Parceiro Aurora Sintético',exact:true}).click();await page.getByRole('textbox',{name:'Título',exact:true}).fill('Sincronização definitiva sintética');await page.getByRole('textbox',{name:'Descrição',exact:true}).fill('Somente dados sintéticos.');await page.getByText('Agendar publicação',{exact:true}).click();
+  await date('Início').pressSequentially('15012027');assert.equal(await date('Início').inputValue(),'15/01/2027');assert.equal(await iso('startsOn'),'2027-01-15');
+  const writes=(await state()).writes.length;
+  for(const text of ['31/02/2027','15/01/20','03/12/2026']){await date('Início').fill(text);assert.equal(await iso('startsOn'),'');await button('Salvar rascunho').click();assert.equal((await state()).writes.length,writes);assert.equal(await date('Início').getAttribute('aria-invalid'),'true');}
+  console.log('Manual mask/ISO, nonexistent/incomplete/below-minimum dates rejected without writes PASS');
+  await date('Início').fill('15/01/2027');await page.getByText('Data de expiração',{exact:true}).click();await date('Expiração').fill('14/01/2027');assert.equal(await iso('expiresOn'),'');await button('Salvar rascunho').click();assert.equal((await state()).writes.length,writes);
+  await date('Expiração').fill('20/01/2027');await date('Início').fill('21/01/2027');assert.equal(await iso('startsOn'),'');await button('Agendar publicação').click();assert.equal((await state()).writes.length,writes);await date('Início').fill('15/01/2027');
+  console.log('Both DatePicker consumers and dynamic start/expiration limits PASS');
+  await date('Expiração').fill('');await date('Início').fill('');await button('Escolher início').click();await button('Próximo mês').click();await button('Mês anterior').click();await stable();assert.equal(await popup().count(),1);assert.ok(await button('Mês anterior').isDisabled());assert.match(await page.evaluate(()=>document.activeElement.className),/spectra-date-picker__day/);assert.equal(await iso('startsOn'),'');await page.keyboard.press('Escape');assert.ok(await date('Início').evaluate(el=>el===document.activeElement));
+  await date('Início').fill('15/01/2027');await date('Expiração').fill('20/01/2027');await button('Escolher início').click();await button('Mês anterior').click();await button('Próximo mês').click();await stable();assert.equal(await popup().count(),1);assert.ok(await button('Próximo mês').isDisabled());assert.match(await page.evaluate(()=>document.activeElement.className),/spectra-date-picker__day/);assert.equal(await iso('startsOn'),'2027-01-15');
+  await popup().locator('[data-date="2027-01-16"]').click();assert.equal(await date('Início').inputValue(),'16/01/2027');assert.ok(await date('Início').evaluate(el=>el===document.activeElement));
+  console.log('Real chevron clicks at min/max keep popup/focus; selection and Escape preserve input focus PASS');
+  await button('Escolher expiração').click();const denied=popup().locator('[data-date="2027-01-15"]');assert.equal(await denied.getAttribute('aria-disabled'),'true');const deniedBox=await denied.boundingBox();await page.mouse.click(deniedBox.x+deniedBox.width/2,deniedBox.y+deniedBox.height/2);assert.equal(await iso('expiresOn'),'2027-01-20');await page.keyboard.press('Escape');
+  await button('Salvar rascunho').scrollIntoViewIfNeeded();await button('Salvar rascunho').click();await page.getByRole('table').waitFor();await stable();const saved=(await state()).offers.find(o=>o.title==='Sincronização definitiva sintética');assert.equal(saved.starts_on,'2027-01-16');assert.equal(saved.expires_on,'2027-01-20');assert.equal(saved.effective_status,'draft');assert.equal(await page.locator('.cms-mutation-toast').count(),1);assert.equal(await page.evaluate(()=>scrollY),0);
+  console.log('Single point save preserves civil dates, draft state, scroll top and unique Toast PASS');
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log('Final sync regression PASS; pageerrors=0; external requests=0');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

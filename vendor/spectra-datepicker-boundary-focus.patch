@@ -1,0 +1,33 @@
+diff --git a/src/components/DatePicker/DatePicker.tsx b/src/components/DatePicker/DatePicker.tsx
+index d95e0b2..900b3ae 100644
+--- a/src/components/DatePicker/DatePicker.tsx
++++ b/src/components/DatePicker/DatePicker.tsx
+@@ -136,6 +136,14 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function
+     setActive(next);
+     setMonth(monthStart(next));
+   }
++  function navigateMonth(amount: number) {
++    const next = clampDate(addMonths(active, amount), min, max);
++    const limit = amount < 0 ? min : max;
++    // A focused native button loses focus when the new month disables it.
++    // Move focus to the active day before null-target blur dismissal is evaluated.
++    const reachesLimit = Boolean(limit && monthStart(next).getTime() === monthStart(limit).getTime());
++    move(next, reachesLimit);
++  }
+   function select(date: Date) {
+     if (disabled || readOnly || isUnavailable(date)) return;
+     pendingValue.current = dateKey(date);
+@@ -302,11 +310,11 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(function
+         <div className="spectra-date-picker__header">
+           <IconButton className="spectra-date-picker__nav" variant="tertiary" size="small" icon={ChevronLeft} aria-label={messages?.previousMonth ?? "Previous month"}
+             disabled={Boolean(min && monthStart(addMonths(month, -1)) < monthStart(min))}
+-            onClick={() => move(addMonths(active, -1), false)} />
++            onClick={() => navigateMonth(-1)} />
+           <span id={monthId} className="spectra-date-picker__month" aria-live="polite" aria-atomic="true">{monthLabel}</span>
+           <IconButton className="spectra-date-picker__nav" variant="tertiary" size="small" icon={ChevronRight} aria-label={messages?.nextMonth ?? "Next month"}
+             disabled={Boolean(max && monthStart(addMonths(month, 1)) > monthStart(max))}
+-            onClick={() => move(addMonths(active, 1), false)} />
++            onClick={() => navigateMonth(1)} />
+         </div>
+         <table role="grid" aria-labelledby={monthId} className="spectra-date-picker__grid">
+           <thead><tr>{Array.from({ length: 7 }, (_, index) => {

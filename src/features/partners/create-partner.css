@@ -78,3 +78,5 @@ main:has(> .partner-form) { padding: var(--spacing-8) var(--spacing-12); }
   .partner-delete-dialog .spectra-dialog__footer { align-items: stretch; flex-direction: column; }
   .partner-delete-dialog .spectra-dialog__footer > button { width: 100%; }
 }
+
+.partner-availability-action { align-self: flex-start; }
