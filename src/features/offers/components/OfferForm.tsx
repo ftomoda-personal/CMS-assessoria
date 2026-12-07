@@ -8,7 +8,7 @@ import { CmsReadNotice } from "../../../app/CmsData";
 import { useCmsData } from "../../../app/useCmsData";
 import { navigate } from "../../../app/routes";
 import { calendarDate } from "../creation";
-import { useSyntheticPartnerAvailability } from "../../partners/presentation/availability";
+import { usePartnerAvailability } from "../../partners/presentation/availability";
 import { PageHeader } from "../../../components/PageHeader";
 import { PartnerMutationNotice } from "../../partners/components/PartnerMutationNotice";
 import "../create-offer.css";
@@ -34,7 +34,7 @@ export function OfferForm({ offer }: { offer?: PersistedOffer; onSaved: (notice:
   const [content, setContent] = useState(initialContent);
   const calendarToday = useBusinessToday();
   const [discard, setDiscard] = useState(false);
-  const availability = useSyntheticPartnerAvailability();
+  const availability = usePartnerAvailability();
   const dateDraftDirty = useRef({ start: false, expiration: false });
   const dateEdited = useRef({ start: false, expiration: false });
   const startInput = useRef<HTMLInputElement>(null);

@@ -1,6 +1,7 @@
 import { PostgrestClient } from "@supabase/postgrest-js";
 import { fakeFetch, lab, supabase as original, control } from "../fakeClient.ts";
 export { lab };
+let receiptSequence = 0;
 let clock: () => Date = () => new Date();
 export function setReviewClock(next: () => Date) { clock = next; }
 export function reviewToday() {
@@ -71,10 +72,27 @@ const response = (data: unknown, status = 200) => new Response(JSON.stringify(da
 export async function integratedFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const url = new URL(String(input));
   if (url.origin !== "http://127.0.0.1:4179" || !url.pathname.startsWith("/fake-only/")) throw new Error("Synthetic transport denied");
+  // Explicit fixture projection of the same persistent column contract.
+  // The approved simulation remains isolated, never an operational fallback.
+  for (const partner of lab.partners) partner.available = isPartnerEligible(String(partner.id));
   const method = init?.method ?? "GET";
   const body = method === "GET" || method === "HEAD" ? {} : JSON.parse(String(init?.body ?? "{}"));
   if (method !== "GET" && method !== "HEAD" && (lab.delayed || lab.delayMutations)) await new Promise<void>(resolve => lab.waiting.push(resolve));
   if (init?.signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  if (url.pathname.endsWith("/rpc/set_partner_availability")) {
+    const partner = lab.partners.find(row => row.id === body.p_id);
+    if (!partner || typeof body.p_available !== "boolean") return response({ code: "23514" }, 400);
+    const changed = isPartnerEligible(String(body.p_id)) !== body.p_available;
+    const before = structuredClone(lab.offers.filter(row => row.partner_id === body.p_id));
+    const confirmed = await setPartnerEnabled(String(body.p_id), body.p_available);
+    if (!confirmed) return response({ code: lab.mutation === "rejected" ? "23514" : "XX000" }, lab.mutation === "rejected" ? 400 : 503);
+    partner.available = body.p_available;
+    const deactivated = changed && !body.p_available ? before.filter(row => row.effective_status === "active").length : 0;
+    const cancelled = changed && !body.p_available ? before.filter(row => row.effective_status === "scheduled").length : 0;
+    return response({ partner_id: body.p_id, available: body.p_available, changed,
+      event_id: changed ? String(++receiptSequence) : null, deactivated, schedules_cancelled: cancelled,
+      unaffected: before.length - deactivated - cancelled });
+  }
   const target = lab.offers.find(offer => offer.id === body.p_id);
   const previousPublication = target?.published_at;
   if ((url.pathname.endsWith("/rpc/save_offer") && (body.p_publish || (!target && body.p_partner_id) || (target && !target.published_at && body.p_partner_id !== target.partner_id)) && !isPartnerEligible(String(target?.published_at ? target.partner_id : body.p_partner_id)))

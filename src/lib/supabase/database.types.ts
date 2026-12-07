@@ -5,6 +5,8 @@
  * These types describe payloads, not permission to write every column.
  */
 export interface PartnerRow {
+  /** Conservative transport state; the new schema is NOT NULL with an explicit true backfill. */
+  readonly available: boolean | null;
   readonly id: string;
   readonly name: string;
   readonly website: string;
@@ -78,4 +80,15 @@ export interface OfferRpcContracts {
     readonly args: { readonly p_id: string };
     readonly returns: void;
   };
+}
+
+/** New RPC is source-prepared only; API EXECUTE remains revoked. */
+export interface PartnerAvailabilityReceipt {
+  readonly partner_id: string;
+  readonly available: boolean;
+  readonly changed: boolean;
+  readonly event_id: string | null;
+  readonly deactivated: number;
+  readonly schedules_cancelled: number;
+  readonly unaffected: number;
 }

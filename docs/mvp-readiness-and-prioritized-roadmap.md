@@ -1,0 +1,284 @@
+# CMS — Prontidão do MVP e roadmap priorizado
+
+Revisão estratégica em 07/12/2026, America/Sao_Paulo. Análise estática e documental dirigida; nenhuma implementação ou execução de validação funcional. Este documento complementa o histórico, sem substituir roadmaps, decisões ou evidências anteriores. Propostas abaixo dependem de aprovação do proprietário.
+
+## Atualização R1 — concorrência local concluída em 07/12/2026
+
+**PARTNERS_OFFERS_PERSISTENCE = IMPLEMENTED_AND_LOCAL_DB_VALIDATED**. Após correção exclusivamente sintática dos 16 specs, os 16 cenários passaram uma única vez cada, com verificação de bloqueios/liberações, conflitos esperados, recibos e invariantes. Os PASS anteriores de backfill/qualificação permanecem aplicáveis; produto, migrations e demais testes não mudaram. [Detalhes e resultados individuais](cms-local-database-validation.md).
+
+R1 conclui a implementação e validação local no escopo coberto, aguardando revisão antes de versionamento. A4 deixa de ter pendência de comprovação SQL/concorrente local desses contratos; validação no destino, autoridade por operação e concessão explícita do canal continuam dependentes de A1/R2 e da qualificação de release. M5/M6 não se tornam operacionalmente aprovadas nem integralmente concluídas por esse resultado. R2 continua habilitador transversal, sem retomada automática da L-02F. Nenhuma operação remota ou nova concessão de API foi realizada.
+
+## Atualização R1 — validação PostgreSQL local de 07/12/2026
+
+[Ambiente dedicado e relatório da campanha](cms-local-database-validation.md): PostgreSQL 17.11 oficial; backfill e qualificação SQL preparados **PASS**. Runner oficial incluído na imagem. Concorrência: primeiro spec falhou no parser na linha 25, antes do setup; os outros 15 foram suspensos pela precondição sintática comum. Sem alterações de produto, migrations ou testes, sem novas concessões de API.
+
+**PARTNERS_OFFERS_PERSISTENCE = IMPLEMENTED_PENDING_DB_VALIDATION** permanece: evidência real de banco foi obtida para os dois grupos SQL, mas as garantias concorrentes de R1/A4 ainda aguardam aprovação. Próxima ação mínima: autorização delimitada para corrigir compatibilidade sintática dos specs e executar os 16 cenários no ambiente reutilizável, que foi encerrado e teve os bancos sintéticos descartados. Auth operacional, release e suspensão de L-02F permanecem inalterados. Não repetir os testes frontend históricos.
+
+## Atualização R1 — 07/12/2026
+
+Após autorização posterior do proprietário, R1 foi implementado localmente: **PARTNERS_OFFERS_PERSISTENCE = IMPLEMENTED_PENDING_DB_VALIDATION**. [Contrato, arquivos e evidências do incremento](partners-offers-persistent-availability.md). `PARTNERS_OFFERS_PRESENTATION = CLOSED_PASS` preservado no escopo histórico.
+
+Backfill explicitamente aprovado: parceiros legados e novos disponíveis por padrão, sem inferir estado por ofertas, sem alterar ofertas/agendamentos/histórico nem criar eventos fictícios. Migration incremental, journal privado, comando transacional/locks e integração de aplicação preparados. A nova RPC permanece sem EXECUTE de API; nenhuma contenção ou allowlist operacional foi ampliada. Testes direcionados: 181 PASS + 2 skips históricos; regressão afetada 33/33; navegador dirigido PASS; typecheck/lint/whitespace PASS. Execução SQL/concorrência real: **NOT_EXECUTED — ENVIRONMENT_UNAVAILABLE**.
+
+Na matriz histórica abaixo, M5/M6 passam a ter disponibilidade/cascata implementadas em fonte, mantendo contratos/backend **PARTIAL** no conjunto da capacidade e integração **BLOCKED** até qualificação de DB e A1. A4 deixa de representar ausência desse código e passa a exigir comprovação real das invariantes. R1 aguarda revisão e validação SQL; não é operacionalmente concluído. A próxima ação mínima é revisar o incremento e, com ambiente local existente e autorização específica, executar os testes de banco preparados. R2 continua habilitador transversal; L-02F permanece suspensa. Seções abaixo preservam a avaliação original e não autorizam repetir sua implementação.
+
+## 1. Resumo executivo
+
+**O MVP tem uma base de produto e apresentação substancial, mas sua prontidão operacional e de release não está estabelecida.** Os cinco incrementos visuais estão concluídos nos escopos sintéticos aprovados. Partners/Offers já possuem integração em fonte com repositories Supabase, comandos, mappers, SQL e coordenação de mutações. Cadastro, listagem, edição de usuários e catálogo do aluno têm apresentações reutilizáveis, ainda fora das rotas operacionais. Não há justificativa para refazer essas interfaces ou reconstruir o CRUD existente.
+
+O trabalho restante concentra-se em quatro resultados: autenticação/autorização qualificadas em todas as superfícies; ciclo cadastro → convite automático → senha → ativação, sem ressuscitar contas revogadas; gestão operacional segura de alunos e administradores; contratos persistentes das regras de disponibilidade de parceiros e leitura própria do aluno. Esses resultados precisam convergir para validação integrada e release autorizado.
+
+**Recomendação principal:** concluir fluxos existentes por incrementos verticais. Começar pela disponibilidade persistente de parceiros e seus efeitos transacionais sobre ofertas, com integração local aos componentes já aprovados. É uma lacuna demonstrável, tem fronteira delimitada e pode avançar em fonte sem retomar a L-02F. A qualificação de autenticação continua no caminho crítico para qualquer uso real; não se deve aguardar sua resolução para preparar trabalho independente, nem habilitar esse trabalho antes do enforcement.
+
+Indicadores objetivos, limitados ao conjunto consultado:
+
+- **5/5 incrementos de apresentação** do baseline têm encerramento/aprovação humana documentados. Esse denominador é de incrementos visuais, não de funcionalidades operacionais.
+- **0/7 capacidades obrigatórias** têm comprovação suficiente, nas fontes consultadas, de fluxo completo operacionalmente qualificado no baseline atual. Isso expressa cobertura de evidência, não ausência de implementação nem zero progresso.
+- **6 rotas administrativas de negócio** já existem: listar/criar/editar ofertas e parceiros. Usuários permanece desabilitado na navegação; `/student` leva ao placeholder do guard.
+
+Não se atribui percentual de conclusão ao MVP. A L-02F permanece formalmente suspensa; nenhum novo ambiente, instrumento ou diagnóstico é recomendado automaticamente.
+
+## 2. Baseline e evidências
+
+### 2.1 Conferência local
+
+| Item | Resultado desta revisão | Limite |
+|---|---|---|
+| Branch | `staging/current-account` | Consulta Git local |
+| HEAD | `a4a3a6acd33c25a8e7b9ece79a526a138c7d6515` | Igual ao baseline fornecido |
+| Comparação com upstream | 0 à frente / 0 atrás | Ref de acompanhamento local; sem fetch ou acesso GitHub |
+| Índice e arquivos rastreados | Sem alterações no início | Nenhum código alterado nesta revisão |
+| Não rastreados preexistentes | 237 arquivos, contagem individual por `git ls-files` | Incluem código, testes e documentos de outras frentes; preservados |
+| Proteção versionada | `vercel.json`: deployment automático da branch desabilitado | Configuração remota não consultada |
+| Último deployment | 16/11/2026, informado pelo proprietário | Não verificado remotamente |
+| Spectra | `vendor/ftomoda-spectra-design-system-0.1.1-datepicker-74b9fbc.tgz` | Referenciado em `package.json`; pacote não executado nem alterado |
+| SHA-256 do pacote | `22c501ccab819b73cff1d13d54b621d7aff8d2b29f18911519ed3dad87a40584` | Conferido em leitura local; igual ao fornecido |
+| Fonte definitiva Spectra | `74b9fbc99377905be09372b731a5fe6fa5e6e0f7` | Baseline e encerramento documental; sem acessar outro repositório |
+
+Não foi encontrada divergência material do baseline do repositório. Os 237 arquivos não rastreados são parte do estado disponível para análise, mas **não integram automaticamente um artefato versionado ou implantável**. A existência de adapters ou migrations nesses arquivos não significa entrega pelo HEAD. Foi registrado em memória um inventário SHA-256 de 533 arquivos rastreados/não rastreados antes da criação deste documento, para comparação final sem criar outro artefato.
+
+### 2.2 Cinco incrementos encerrados
+
+| Incremento | Commit fornecido, coerente com o histórico local | Evidência e alcance |
+|---|---|---|
+| Catálogo do aluno | `3021d9d84d2b9c832fe9a96fe7ad4a88659f3b78` | [Apresentação](student-catalog-presentation.md): 14/14 critérios humanos; componente isolado, sem leitor operacional |
+| Cadastro de alunos/administradores | `ebd20ee5e443df7dc03b7325d7e0743acd0442e9` | [Cadastro](student-registration-presentation.md): 31/31 humanos; dois papéis visuais, sem convite/conta reais |
+| Listagem de usuários | `c0e436ae19c6fc2326d79643ac071e990b694eef` | [Listagem](user-list-presentation.md): aprovação final 23/23 e complemento 5/5; projeção local, sem consulta de contas |
+| Edição/gestão de usuários | `5d64fe22fd58917a17d70ffbbe0021b40aedd81e` | [Edição](user-edit-presentation.md): 47/47 humanos; callbacks sintéticos, sem mutação operacional |
+| Partners/Offers | `a4a3a6acd33c25a8e7b9ece79a526a138c7d6515` | [Validação integrada](partners-offers-integrated-validation.md), encerramento final: `PARTNERS_OFFERS_PRESENTATION = CLOSED_PASS`, 36/36 humanos |
+
+Resultados automatizados históricos permanecem nos documentos, inclusive skips e limites de navegador/acessibilidade. Não foram repetidos nem somados entre campanhas como se fossem casos independentes. Aprovação humana é evidência de apresentação/interação, não de RLS, persistência, concorrência ou release.
+
+### 2.3 Fontes estruturantes e hierarquia
+
+Leitura dirigida de histórico consolidado (`XPTO_CMS_historico_consolidado_2026-10-28.md`, referência histórica local fora deste lote), auditoria funcional antiga (`docs/mvp-functional-readiness-audit.md`, referência histórica local fora deste lote), manifesto Batch 2 (`docs/mvp-batch-2-release-manifest.md`, referência histórica local fora deste lote), I-01 (`docs/i-01-account-foundation.md`, referência histórica local fora deste lote), [L-02](l-02-current-account.md), L-02B (`docs/l-02b-activation.md`, referência histórica local fora deste lote), qualificação I-03E (`docs/i-03e-staging-qualification.md`, referência histórica local fora deste lote), preparação de preview (`docs/synthetic-preview-preparation.md`, referência histórica local fora deste lote) e dos cinco encerramentos acima.
+
+L64 consultada somente como documento: suspensão controlada e continuidade do CMS (`L02F64_CONTROLLED_DIAGNOSTIC_SUSPENSION_AND_CMS_RESUMPTION.md`, evidência documental local externa, não incluída). Não foram abertos discos, backups, credenciais, configurações ambientais ou entrypoints diagnósticos.
+
+A instrução atual e decisões humanas finais prevalecem para o escopo do produto; código atual sustenta existência de implementação; documentação histórica sustenta apenas os resultados que efetivamente registra. Não foi localizado roadmap original com versão e IDs funcionais inequívocos nas fontes locais consultadas. L64 e os incrementos também registram `ROADMAP_LINKAGE = UNRESOLVED`. Os IDs novos deste documento são **de planejamento desta revisão**, nunca atribuídos ao roadmap original. Localizar o original é útil para rastreabilidade, mas não bloqueia o planejamento funcional.
+
+## 3. Escopo obrigatório
+
+As sete capacidades são: autenticação/controle de acesso; painel administrativo; cadastro/gestão de alunos; cadastro/gestão de administradores; gestão de parceiros; gestão de ofertas; área autenticada do aluno para ofertas. Painel, contas e área do aluno são obrigatórios no MVP.
+
+Regras de aceitação preservadas:
+
+- Todo aluno ativo recebe todas as ofertas ativas e publicadas, sem segmentação. Autoridade de status/datas permanece no servidor; filtro React não é controle de acesso.
+- Sem cadastro público. Administrador autorizado cadastra; convite é disparado automaticamente; conta fica inativa (`pending_invitation`) até conclusão válida da criação de senha, quando é ativada automaticamente. Convite antigo ou recuperação não reativam conta revogada.
+- Gestão de usuários preserva proteção da própria conta administrativa e do último administrador ativo, confirmação de mudança de função, elegibilidade de exclusão, e-mail imutável, histórico e recusa conservadora de estados desconhecidos. Exclusão física versus lógica permanece decisão aberta.
+- Desativar parceiro inativa ofertas ativas e cancela agendamentos associados, devolvendo as agendadas a rascunho; preserva inativas e rascunhos existentes. Reativar parceiro não reativa/republica ofertas. Associação, publicação e ativação incompatíveis com parceiro inativo devem ser recusadas no backend. Parceiro só é excluível se nunca associado a ofertas. Operações relacionadas exigem atomicidade e histórico preservado.
+- Logos/upload/verificação podem continuar excluídos do MVP conforme contenção existente. A exclusão exige bloqueio efetivo no backend, sem apagar referências/objetos históricos.
+
+Não se adiciona dashboard analítico como obrigação implícita: o painel é a composição administrativa de navegação e gestão obrigatória. Métricas ou uma home de indicadores dependeriam de decisão específica.
+
+## 4. Matriz de prontidão
+
+### 4.1 Convenções
+
+`NOT_STARTED`: implementação correspondente ausente no conjunto inspecionado. `PARTIAL`: há partes reais, faltam partes obrigatórias. `IMPLEMENTED_NOT_VALIDATED`: implementação existe, sem validação suficiente nesse escopo. `SYNTHETIC_VALIDATED`: cenários simulados aprovados. `OFFLINE_VALIDATED`: validação local/offline documentada, sem prova operacional. `OPERATIONALLY_VALIDATED`: comportamento comprovado em ambiente real no escopo indicado. `BLOCKED`: não pode ser integrado/liberado antes da dependência. `NOT_APPLICABLE`: dimensão não se aplica. `UNKNOWN`: evidência insuficiente para determinar o estado, nunca substitui ausência demonstrada.
+
+A matriz usa `PARTIAL` quando uma funcionalidade inclui várias partes em níveis diferentes. Nenhuma aprovação offline antiga eleva a integração atual a `OPERATIONALLY_VALIDATED`. IDs M1–M7 são chaves locais da matriz; a coluna “original” distingue referências históricas técnicas de IDs de produto não confirmados.
+
+| ID / referência original | Funcionalidade | Apresentação | Frontend de produto | Contratos/backend | Integração operacional |
+|---|---|---|---|---|---|
+| M1 / ID original não confirmado; referências L-02/L-02B, F07/F10 históricas | Autenticação e acesso | PARTIAL — login/logout e indisponibilidade de recovery existem; aceite de convite não entregue | PARTIAL — sessão, current-account, guards e isolamento; sem fluxo completo de ativação | PARTIAL — autoridade/reader/previews preparados; enforcement e ciclo de conta não qualificados | BLOCKED — qualificação Auth/canal e enforcement por operação pendentes |
+| M2 / ID original não confirmado | Painel administrativo | SYNTHETIC_VALIDATED — shell e Partners/Offers exercitados; Usuários ainda fora da composição | PARTIAL — seis rotas, provider e feedback existentes; faltam rotas/integração de contas | PARTIAL — reutiliza os serviços de M1/M3–M6 | BLOCKED — M1 e cobertura das funções administrativas obrigatórias |
+| M3 / ID original não confirmado; I-01/I-03 como referências técnicas | Cadastro e gestão de alunos | SYNTHETIC_VALIDATED — cadastro/lista/editor aprovados | PARTIAL — componentes isolados e controllers sintéticos; sem rotas/transport de gestão | PARTIAL — domínio, SQL e provisionamento estudantil preparados; listagem, gestão segura e ativação incompletas | BLOCKED — autoridade, convite novo seguro, persistência/reconciliação e ativação |
+| M4 / ID original não confirmado; I-01 como referência técnica | Cadastro e gestão de administradores | SYNTHETIC_VALIDATED — componentes unificados aprovados | PARTIAL — papel disponível na apresentação; sem serviço operacional de cadastro/gestão | PARTIAL — role/RPCs básicos existem, mas não equivalem a provisionamento admin; proteções transacionais ausentes | BLOCKED — M1, ciclo de convite e concessão/revogação segura de privilégios |
+| M5 / ID original não confirmado; fases 5/6/8 e Batch 1 históricos | Gestão de parceiros | SYNTHETIC_VALIDATED — inclui disponibilidade e cascata na fixture | PARTIAL — CRUD real em fonte; disponibilidade depende de injeção opt-in sintética | PARTIAL — CRUD/histórico/FK/RLS existentes; sem disponibilidade persistente/cascata correspondente | BLOCKED — M1, contrato transacional de disponibilidade e qualificação real |
+| M6 / ID original não confirmado; fases 2/3/4, MVP-01–03 históricos | Gestão de ofertas | SYNTHETIC_VALIDATED — listas/formulários, exclusão e datas aprovados | PARTIAL — comandos reais save/enabled/activate/delete; integração com disponibilidade ainda sintética | PARTIAL — quatro RPCs de escrita e status SQL; faltam regras persistentes para parceiro inativo/cancelamento | BLOCKED — M1/M5 e validação de persistência, concorrência e resultados incertos |
+| M7 / ID original não confirmado | Área autenticada do aluno / catálogo | SYNTHETIC_VALIDATED — catálogo isolado aprovado | PARTIAL — catálogo pronto para receber dados; guard ainda mostra placeholder | PARTIAL — predicado de elegibilidade existe; leitor mínimo/autorização de ofertas estudantis NOT_STARTED | BLOCKED — M1, leitor próprio seguro e integração da rota |
+
+### 4.2 Evidências, pendências e próxima ação por capacidade
+
+| ID | Evidência estática principal | Pendências concretas | Dependências / bloqueios de release | Próxima ação recomendada |
+|---|---|---|---|---|
+| M1 | [`auth.tsx`](../src/app/auth.tsx), [`AuthRouteBoundary.tsx`](../src/app/AuthRouteBoundary.tsx), [`currentAccount.ts`](../server/cms/currentAccount.ts), [`currentAccountPreview.ts`](../server/cms/currentAccountPreview.ts), `enforce-current-administrative-access.sql` (`server/cms/sql/enforce-current-administrative-access.sql`, referência histórica local fora deste lote) | Qualificar composição por ambiente, conta/membership atuais e acesso direto; definir/validar logout/recovery e ativação sem reviver revogados | A1/A2; L-02F suspensa limita o caminho operacional existente, não o trabalho estático | Manter gates; aprovar separadamente condição de qualificação funcional, sem retomar diagnóstico nesta revisão |
+| M2 | [`App.tsx`](../src/app/App.tsx), [`routes.tsx`](../src/app/routes.tsx), [`CmsNavigation.tsx`](../src/app/layout/CmsNavigation.tsx), [`CmsData.tsx`](../src/app/CmsData.tsx) | Integrar páginas de usuários, navegação, destinos pós-login e feedback; preservar bloqueio para alunos | M1/M3/M4, A1/A3 | Compor páginas aprovadas quando seus serviços/contratos estiverem definidos, sem nova UI especulativa |
+| M3 | `studentProvisioning.ts` (`server/cms/studentProvisioning.ts`, referência histórica local fora deste lote), `studentRegistrationComposition.ts` (`server/cms/studentRegistrationComposition.ts`, referência histórica local fora deste lote), `provision-student-operations.sql` (`server/cms/sql/provision-student-operations.sql`, referência histórica local fora deste lote), componentes em `student-registration`, `user-list`, `user-edit` | Transporte/principal separados, política de usuário Auth existente, observação de convite novo, listagem mínima com e-mail, operações de gestão e aceite/ativação | A1/A2/A3; decisão exclusão; nenhuma resposta SDK prova sucesso distribuído | Entregar cadastro→convite→ativação como fluxo completo, depois gestão/listagem pelo contrato mínimo |
+| M4 | [`domain.ts`](../src/features/accounts/domain.ts), [`account_foundation.sql`](../supabase/migrations/20261030000000_account_foundation.sql), [`edit.ts`](../src/features/user-edit/edit.ts) | Provisionamento para administrador não existe como extensão qualificada do fluxo student; guards server-side da própria conta/último admin; histórico e exclusão | A1/A2/A3; ciclo comum reutilizável, confirmação e proteção transacional de privilégios | Estender ciclo comum com autoridade específica para administrador e concorrência, sem simplesmente trocar targetRole |
+| M5 | [`supabaseWriteRepository.ts`](../src/features/partners/supabaseWriteRepository.ts), [`mappers.ts`](../src/features/partners/mappers.ts), foundation SQL; [`client.ts` da fixture](../tests/browser/partners-offers/client.ts) | Persistir disponibilidade separada do status derivado; transação cascata/cancelamento/histórico; bloquear comandos concorrentes incompatíveis | A1/A4; definição de migração/backfill da disponibilidade | Prioridade: incremento R1 da seção 8 |
+| M6 | [`offerCommands.ts`](../src/features/offers/offerCommands.ts), [`supabaseWriteRepository.ts`](../src/features/offers/supabaseWriteRepository.ts), [`OfferForm.tsx`](../src/features/offers/components/OfferForm.tsx), foundation SQL | Integrar regras M5 nas quatro vias pertinentes; qualificar datas SP, exclusão, histórico e incerteza em ambiente real | A1/A4/A5; não refazer exclusão já implementada | Completar contrato conjunto com M5; reaproveitar comandos/coordenador e feedback |
+| M7 | [`presentation.ts`](../src/features/student-catalog/presentation.ts), [`StudentCatalog.tsx`](../src/features/student-catalog/StudentCatalog.tsx), `isStudentOfferEligible` em domain | Leitor server-side mínimo, conta atual por operação, status SQL/publicação e parceiro elegível; montar catálogo no lugar do placeholder | A1/A4/A6; sem passar datasets administrativos ao aluno | Criar leitor próprio e conectar componente aprovado, com igualdade do conjunto para dois alunos ativos |
+
+### 4.3 O que existe e o que ainda não existe
+
+Implementado em fonte e reaproveitável: shell, sessão/guards, consulta de conta atual e factory de preview condicionada; CRUD de parceiros; ciclo de ofertas inclusive exclusão; leitura conjunta e coordenação de mutações; componentes visuais de contas e catálogo; domínio de contas e preparação de provisionamento estudantil. O alcance validado de cada parte é o descrito acima.
+
+Ausências identificadas no código dirigido: leitor operacional do catálogo do aluno; listagem operacional de usuários com projeção adequada; fluxo completo de aceite de convite/senha/ativação automática; provisionamento qualificado de administradores; operações de gestão com todas as proteções aprovadas; disponibilidade persistente do parceiro e cascata. A ausência dessas peças não deve ser chamada de `UNKNOWN` nem de ausência de todo o módulo.
+
+Estado efetivamente instalado, configuração remota e permissões atuais são `UNKNOWN` nesta revisão. I-03E (`docs/i-03e-staging-qualification.md`, referência histórica local fora deste lote) registra foundation e I-01 aplicados em staging por evidência fornecida pelo operador, com verificações estruturais/ACL e limitações explícitas; não é correto dizer que nunca houve SQL aplicado. Também não é correto promover esses registros a validação funcional atual: definição integral, Auth, convites, triggers e concorrência continuavam pendentes.
+
+## 5. Funcionalidades reaproveitáveis
+
+| Ativo existente | Reaproveitamento recomendado | Fronteira a preservar |
+|---|---|---|
+| Catálogo aprovado, cards/dialog e estados | Alimentar `StudentCatalogState` por leitor estudantil próprio | Não reutilizar `CmsDataProvider` administrativo nem autorizar por filtro visual |
+| Cadastro unificado | Adaptar transporte operacional aos estados existentes; compor nome conforme contrato | `submitSynthetic` não é endpoint; foto é prévia local; não inferir entrega de e-mail |
+| Lista e editor unificados | Conectar projeção de leitura e comandos server-side; manter e-mail não editável | `ownAccount`/`lastActiveAdministrator` são contexto visual; servidor deve recalcular sob concorrência |
+| Partners/Offers aprovados | Preservar páginas, confirmação, Toast, datas, paginação e descarte; substituir seam de disponibilidade por contrato real | Contexto opt-in/arrays da fixture não são persistência |
+| Repositories, mappers e tipos Supabase | Estender contratos existentes, não criar CRUD paralelo | [`database.types.ts`](../src/lib/supabase/database.types.ts) é mantido manualmente, não comprova schema remoto |
+| Joint loader/coordenador/durable create guard | Preservar confirmação versus refresh-failed, não despacho/rejeição comprovada e incerteza | Refresh não prova histórico de operação; marcador incerto não se libera por tempo/lista vazia |
+| Provisionamento estudantil, gateway e SQL privado | Finalizar composição/privilégios e reconciliação existentes | Somente aluno; conta permanece pending; claim local não resolve semântica externa Auth |
+| Current-account, authority e SQL L-02B | Reutilizar fronteira verificada de identidade/conta; qualificar cada ambiente | Consulta inicial não substitui enforcement por operação nem prova revogação imediata de JWT |
+| Testes e fixtures existentes | Testes de comandos, lifecycle, joint-data, forms; fixtures dos cinco incrementos; SQL de qualification e cenários de concorrência | Só executar futuramente os afetados e necessários, sob autorização; não repetir campanhas completas aprovadas |
+
+Referências de testes reutilizáveis: `tests/offer-commands.test.ts`, `tests/joint-data.test.ts`, `tests/lifecycle-regression.test.ts`, `tests/offer-form-contracts.test.ts`, `tests/cms-student-provisioning.test.ts`, `tests/cms-postgres-student-provisioning.test.ts`, `tests/cms-current-account.test.ts`, `tests/user-edit.test.ts` e `supabase/tests/cms-{current-account,student-provisioning}/qualification.sql`. Existência de teste não significa execução/PASS atual; vários desses arquivos são não rastreados.
+
+## 6. Lacunas e decisões pendentes
+
+### 6.1 Novos contratos ou conclusão de contratos
+
+1. **Disponibilidade do parceiro:** atributo persistente explícito, política de estado inicial/backfill, comando autorizado e transacional; bloqueios de associação/publicação/ativação; preservação auditável de cancelamentos e concorrência com publicações. O status legado é derivado de associações e não representa disponibilidade administrativa.
+2. **Ativação:** evidência confiável de conclusão do convite/criação de senha vinculada à conta e à geração vigente, operação de ativação atômica e rejeição de convite antigo/reset após revogação. Não existe hook completo no I-01. `confirmed` do provisionamento não ativa a conta.
+3. **Gestão de contas:** projeção mínima de lista/detalhe, comandos restritos, checagem transacional da própria conta e último admin, confirmação da mudança de papel, revogação/histórico e reconciliação. `update_account` básico não satisfaz essas regras.
+4. **Catálogo:** canal próprio somente leitura que verifica conta ativa, devolve apenas campos permitidos e usa status/publicação do servidor; sem segmentação.
+5. **Convite automático:** composição existente precisa transporte e evidências qualificados. `inviteUserByEmail` isoladamente não prova convite novo, entrega nem exclusividade; a política de não alterar/reconvidar usuário Auth existente tem lacuna/race registrada no I-03E. Não inventar fallback ou retry.
+
+### 6.2 Decisões que precisam do proprietário
+
+| Decisão | Recomendação de tratamento | Impacto mínimo |
+|---|---|---|
+| Exclusão física ou lógica de usuários; retenção, vínculos e eventual reutilização de e-mail | Decidir antes de habilitar exclusão; manter elegibilidade visual e histórico aprovados | Bloqueia a operação de exclusão, não preparação da lista/edição |
+| Contas Auth preexistentes, e-mail já usado e convite expirado/reenvio/cancelamento | Preservar política conservadora vigente até decisão explícita; definir caminho seguro para operador | Bloqueia fechamento do ciclo de cadastro em casos reais; nenhuma adoção implícita |
+| Disponibilidade inicial de parceiros existentes | Não inferir a partir de quantidade de ofertas; aprovar backfill e tratamento de estados desconhecidos | Pré-requisito da migração R1 |
+| Fonte persistente das partes do nome | Manter `displayName` existente sem tentar dividir nomes; decidir campos estruturados se necessários | Afeta preenchimento do editor integrado; UI já aprovada não exige redesign |
+| Foto persistente versus exclusão do MVP operacional | Preferir manter prévia local fora do payload até decisão; comunicar disponibilidade com clareza | Upload não é obrigação listada; não criar pipeline como bloqueio automático |
+| Escopo de logout/recovery e garantias de revogação | Registrar limites de JWT, sessão e negação por conta; aprovar comportamento operacional | Segurança e ciclo de acesso; não prometer invalidação imediata universal |
+
+### 6.3 Divergências documentais relevantes
+
+- **Auditoria antiga exclui gestão de usuários:** superada pelo pedido atual e L64; M3/M4 são obrigatórias.
+- **Auditoria recomenda implementar exclusão de ofertas:** já implementada no comando/coordenador/adapter/RPC; histórico Batch 1 e código atual confirmam. Não repetir esse lote.
+- **README descreve mocks, seis rotas como visão completa e pacote Spectra antigo:** descreve fases históricas; código/package atual e encerramentos prevalecem. Não corrigido nesta revisão.
+- **L-02/L-02B dizem endpoint padrão sempre 503:** o entrypoint atual importa `bindCurrentAccountPreview(process.env)`. Há composição possível sob gates de preview/perfil/projeto/configuração; fora deles permanece indisponível. Não é correto afirmar inércia universal nem afirmar funcionamento remoto sem consultar ambiente.
+- **I-01 diz unapplied:** I-03E posterior registra aplicação manual em staging e validação estrutural limitada; isso não autoriza reaplicação nem prova equivalência integral.
+- **Manifesto Batch 2 exige inventário de quatro migrations:** há arquivos adicionais de admissão/revogação/contas no diretório atual. O manifesto histórico não é executável para o inventário completo atual sem revisão. Nada deve ser aplicado por descoberta.
+- **Seções intermediárias de Partners/Offers mantinham agendamentos ao desativar parceiro:** decisão posterior e fixture final cancelam e retornam a rascunho. Preservar o encerramento, sem reabrir decisão já tomada.
+- **Comentários do domínio ainda exigem ALS, enquanto L-02 registra arquitetura candidata Auth + autoridade atual de banco:** há transição documental/contratual pendente. Não declarar equivalência ALS, não reintroduzir automaticamente todos os gates antigos, nem tratar o comentário como autorização para remover segurança.
+
+## 7. Bloqueios e dependências
+
+### 7.1 A — Obrigatórios para entrega
+
+| ID | Funcionalidade afetada / evidência do bloqueio | Condição mínima de resolução | Trabalho independente que pode avançar |
+|---|---|---|---|
+| A1 — Acesso seguro operacional | M1–M7: preview condicionado, L-02/B sem qualificação completa; foundation ainda baseada em membership se reforço não aplicado; SQL preparado não prova catálogo instalado | Qualificar Auth/canal e arquitetura aprovada por ambiente; conta/membership atuais em toda operação protegida, negação de acesso direto indevido, revogação nos limites aprovados; evidência funcional negativa e positiva | Contratos/integração local R1, gestão/lista e catálogo podem ser preparados sem ativação |
+| A2 — Convite e ativação segura | M1/M3/M4: composição student desabilitada, gateway exige prova newInvitation; I-01 não ativa por senha; I-03E registra race com usuário existente | Cadastro automático→convite→senha→conta ativa, reconciliação durável e ausência de duplicação/alteração indevida; convite antigo/recovery não reativam revogados; ampliar com segurança para admins | Lista/editor e disponibilidade de parceiros; partes comuns do ciclo podem ser preparadas localmente |
+| A3 — Gestão operacional de contas | M2/M3/M4: Usuários desabilitado; callbacks sintéticos; update_account permite autoalteração e não protege último admin | Leitor e comandos reais com autorização, proteção transacional sob concorrência, e-mail imutável/histórico e exclusão conforme decisão; integrar as telas aprovadas | Lista/edição de nome e contratos podem avançar antes de decidir mecanismo de exclusão |
+| A4 — Regras persistentes Partners/Offers | M5/M6 e elegibilidade M7: PartnerRow sem disponibilidade, adapter só name/website; cascata/histórico de cancelamento só na fixture | Disponibilidade persistente, desativação/cancelamento atômicos com histórico, sem reativação automática; recusa de comandos incompatíveis inclusive concorrentes/diretos | Toda preparação de R1 sem Auth real; qualificação operacional aguarda A1 |
+| A5 — Artefato e release qualificados | Todas: manifesto antigo diverge do inventário; código necessário não rastreado; contenção de logos não comprovada no destino; preview histórico não qualificado | Seleção revisada de arquivos/SQL por catálogo e versão, contenção backend, configuração segura e verificação do artefato/fluxos; revisão humana e autorização específicas antes de deployment | Inventário/planejamento e seleção documental, sem commit/deploy nesta etapa |
+| A6 — Leitura e rota do aluno | M7: StudentEntry placeholder; catálogo isolado; I-01 sem políticas estudantis de dados | Leitor mínimo autorizado por requisição, todas e somente ofertas elegíveis para todo aluno ativo, sem dataset admin, integração da rota e prova de negação | Projetar leitor e adapter local em paralelo a gestão de contas |
+
+A1 é necessidade funcional de autenticação segura, **não obrigação de retomar especificamente L-02F**. Nenhum item A declara a necessidade de nova infraestrutura por si só.
+
+### 7.2 B — Trabalho necessário para integração e funcionamento
+
+- Conectar as apresentações aos contratos reais e rotas, em vez de importar fixtures no produto; manter guard de aluno e autorização administrativa separados.
+- Finalizar composição de provisionamento, principal/transporte dedicado e correlação/reconciliação; o reader I-02H não deve ganhar poderes de escrita por conveniência.
+- Adaptar mappers, projeções, tipos manuais e feedback aos contratos novos; tratar rejeição, incerteza e leitura falha sem retry automático.
+- Concluir política operacional para resultados realmente incertos. O Batch 1 já melhorou não despacho/rejeição e refresh manual; não reconstruir esses mecanismos. Qualificar recuperação/reconciliação onde a evidência atual é insuficiente.
+- Montar seleção versionável de arquivos atualmente não rastreados somente nas futuras frentes aprovadas, preservando trabalho alheio. Seleção não autoriza commit/push agora.
+- Preparar e executar futuramente verificações focadas nos novos contratos, depois integração ponta a ponta em ambiente autorizado. Não exigir repetição universal das campanhas visuais aprovadas.
+
+São tarefas que resolvem os itens A; a classificação B não torna opcional o resultado funcional associado.
+
+### 7.3 C — Desejável e adiável
+
+Upload/foto persistente, logos/verificação, dashboard de métricas, contadores de caracteres/preview de oferta, refinamento de nomenclatura/filtros além do aprovado, remoção de mocks mortos, ajustes de gutters/Pagination no Spectra e refresh automático na virada do dia. Nenhum é necessário para reconstruir o fluxo obrigatório; adiar preserva escopo e reduz risco. Sem refresh automático, uma nova leitura deve obter status correto e a interface precisa tratar dados desatualizados conservadoramente. Conteção de funções excluídas e acessibilidade essencial continuam necessárias, não melhorias opcionais.
+
+### 7.4 D — Suspenso ou dependente de decisão específica
+
+- **L-02F:** `L02F64_CONTROLLED_DIAGNOSTIC_SUSPENSION_AND_CMS_RESUMPTION = INDEPENDENT_WORK_IDENTIFIED`. C é direção preferencial suspensa; B é contingência suspensa. G0 não confirmou identidade dos recursos originais de recuperação. Preservados registros, backups, estratégias, aprovações offline e limites. L64 mantém `P4D_OFFLINE_VALIDATION=CLOSED_PASS` no escopo histórico, sem reclassificar como operacional. Não se repetem campanhas ou inventários.
+- Retomada exige nova decisão humana sobre identidade/adequação da recuperação e autorizações subsequentes delimitadas. Permanecem pendentes restauração/boot, pacotes/runtime, enforcement, integração e framing HTTP real, conforme L64. Esta revisão não propõe protocolo ou ambiente alternativo.
+- Dependência efetiva: qualificação real de M1 e, transitivamente, uso real de M2–M7 pelo caminho operacional hoje bloqueado. Apresentações, contratos SQL/DTO e integração local não dependem da recuperação ambiental. Uma alternativa futura só conta como caminho após aprovação específica e evidência equivalente aos requisitos funcionais aprovados; não é recomendada aqui.
+- Preview sintético histórico: divergência de CSP e cobertura incompleta dos chunks continuam abertas para aquele artefato. Não promover esse preview; não retomar investigação de causa ou Vercel Support automaticamente. Se não for reutilizado, a investigação histórica não é pré-requisito universal; o artefato futuro ainda precisa comprovar configuração, headers e ausência de exposição indevida.
+- Identificação do roadmap original e escolhas de exclusão/foto/nome são decisões delimitadas; não justificam suspensão de todo o produto.
+
+## 8. Roadmap priorizado
+
+IDs R1–R6 são propostas desta revisão, sem datas/horas ou vínculo numérico inventado. Ordem representa recomendação de entrega; preparação independente pode ocorrer conforme as dependências indicadas. Cada incremento deve fechar seu fluxo local e depois obter evidência operacional, evitando acumular mais apresentações isoladas.
+
+| Incremento / objetivo e entrega concreta | Cobertura / pré-requisitos | Critérios mínimos de conclusão | Revisão humana / ambiente operacional | Esforço relativo / riscos e decisões |
+|---|---|---|---|---|
+| **R1 — Disponibilidade persistente e ciclo parceiro/ofertas**. Contrato transacional, adapter e conexão do controle aprovado; histórico dos agendamentos cancelados | M5/M6; aprovar estado inicial/backfill e escopo de arquivos; usar CRUD/comandos existentes | Desativar parceiro inativa ativas e retorna agendadas a rascunho atomicamente; preserva demais; reativação não republica; associação/publicação/ativação incompatíveis negadas; histórico e exclusão preservados; incerteza sem replay | Sim, revisão do contrato e fluxo, sem repetir redesign. Ambiente real necessário para concluir qualificação; fonte e integração local independem de L-02F | **Médio**; concorrência, histórico e compatibilidade com published_at/datas exigem cuidado |
+| **R2 — Acesso operacional mínimo qualificado**. Login→conta atual→área correta, logout e negação por operação/direta | M1/M2, habilitador de todos; decisão separada sobre caminho de qualificação suspenso; parâmetros e canais por ambiente | Casos admin/aluno ativo e contas ausentes/pendentes/desabilitadas; autoridade não vem de metadata; enforcement REST/RPC/tabelas; revogação e limites aprovados; falhas fechadas; sem bypass privilegiado | Sim, segurança e operação. **Sim**, indispensável para conclusão; nenhuma retomada automática L-02F | **Grande**; maior incerteza ambiental; preservar evidências ALS sem alegar equivalência |
+| **R3 — Cadastro completo de aluno e administrador**. UI aprovada→operação durável→convite automático→senha→ativação | M3/M4/M1; R2 para uso real; política de usuários existentes/convite, transporte/principais e evidência Auth | Ambos os papéis, sem cadastro público; pending até senha válida; ativação automática vinculada à versão vigente; convite antigo/reset não revive revogado; duplicação/conflito/timeout/reconciliação; falha não vira sucesso | Sim, política/segurança e aceite do fluxo. **Sim**, Auth/e-mail controlados e DB autorizados; simulação não fecha entrega | **Grande**; efeitos distribuídos e lacuna usuário existente; reutilizar student sem generalização cega |
+| **R4 — Gestão completa de usuários no painel**. Lista/detalhe/editor reais e comandos seguros | M2/M3/M4; R2 e contratos comuns R3; decisão exclusão e fonte dos nomes | Própria conta/último admin protegidos sob concorrência; mudança de função confirmada; e-mail imutável; histórico; exclusão elegível conforme decisão; estados desconhecidos/uncertain conservadores; navegação funcional | Sim, comportamento de gestão/retornos, sem reabrir layout aprovado. **Sim**, ACL, transações e sessões | **Grande**; concessão/revogação de privilégio e exclusão; lista pode ser preparada antes do ciclo de convite |
+| **R5 — Catálogo autenticado do aluno**. Leitor mínimo e catálogo aprovado integrado a `/student` | M7; R2 e regra de elegibilidade coerente com R1; contrato próprio de projeção | Dois alunos ativos recebem o mesmo conjunto completo de ativas/publicadas; pendentes/desabilitados e admin em contexto aluno negados; sem dados/ações administrativas; datas/status autoritativos; erro remove dados antigos | Sim, aceite do fluxo completo. **Sim**, leitura direta e negativa; adapter pode ser preparado localmente | **Médio**; confidencialidade e drift; não copiar loader administrativo nem criar segmentação |
+| **R6 — Qualificação integrada e release**. Evidência dos sete fluxos e artefato revisado, apto à decisão de publicação | M1–M7; R1–R5 funcionalmente fechados, decisões obrigatórias resolvidas e ambiente autorizado | Matriz de aceitação ponta a ponta; RLS/RPC/Storage e concorrência necessários; seleção explícita de SQL/catálogo sem limiter; pacote/configuração e rotas; testes/build/typecheck só sob autorização futura; sem segredos/labs/fixtures no artefato; aceite humano | Sim, aceite final e autorização de deployment separada. **Sim**, destino qualificado; não promover preview antigo | **Médio**; drift, seleção dos não rastreados, manifesto obsoleto e configuração por ambiente |
+
+Justificativa da sequência: R1 elimina uma diferença comprovada entre a apresentação aprovada e o modelo de dados, finalizando um ciclo de negócio já existente. R2 habilita o uso seguro de todos os ciclos. R3/R4 fecham a gestão de pessoas obrigatória, com reaproveitamento das três apresentações unificadas; R5 conecta o catálogo pronto por um canal próprio e pode avançar em paralelo à preparação de contas. R6 consolida resultados comprovados; não substitui fluxos ausentes por uma auditoria extensa.
+
+## 9. Caminho crítico
+
+**Caminho de acesso/contas:** decisão autorizada sobre qualificação funcional → R2 → ciclo de convite/ativação R3 → gestão segura R4 → R6.
+
+**Ramo comercial:** contrato/backfill aprovado → R1 → qualificação real com R2 → R6.
+
+**Ramo estudantil:** leitor/projeção própria + R1/R2 → R5 → R6. Uma conta de aluno ativa para aceitação integrada deve ser obtida pelo ciclo qualificado, não por ativação manual fictícia apresentada como cadastro concluído.
+
+R2 é habilitador transversal e pode dominar a duração, mas não há fundamento para estimar datas. R1, contratos/lista/editor de R4 e projeção/adapter de R5 admitem preparação independente sem serviço real. R3 pode desenvolver partes locais, mas sua conclusão depende de semântica Auth/e-mail e de reconciliação efetivamente comprovadas. Preservar esse limite evita declarar “fluxo completo” a partir de adapters injetados.
+
+Decisões de exclusão de usuários e de usuário Auth existente podem bloquear ramos específicos; não bloqueiam R1. Nenhuma dependência justifica ativar o produto com membership apenas, remover gates, enfraquecer RLS ou reanimar a investigação suspensa.
+
+## 10. Próxima intervenção recomendada
+
+**Uma única frente prioritária: R1 — contrato persistente de disponibilidade de parceiros e efeitos transacionais sobre ofertas, integrado às interfaces aprovadas.** Não implementada nesta revisão.
+
+**Por que agora:** o CRUD real e a apresentação estão prontos para reaproveitamento, mas a disponibilidade hoje só existe na fixture. A lacuna afeta gestão de parceiros, publicação/agendamento e conjunto visível ao aluno. É trabalho delimitado e independente da recuperação L-02F, ao contrário de uma campanha operacional Auth.
+
+**Entrega esperada:** proposta revisável de alteração aditiva de schema/contrato e comando transacional; atualização dos tipos/mappers/adapters necessários e substituição do seam sintético por integração de produto local. O lote deve incluir todas as condições de negócio de R1 e o histórico mínimo dos agendamentos cancelados. Não entregar somente uma coluna ou botão sem seus bloqueios associados.
+
+**Reuso:** `PartnerForm`, `PartnerListPage`, `availability.ts` como referência de interação; `CmsData` e coordinator para resultados; repositories/mappers existentes; quatro comandos/RPCs de ofertas; histórico/FK de associação e DatePicker definitivo sem alterações. A fixture final é especificação de cenários aprovados, não código de persistência a copiar como autoridade.
+
+**Dependências antes de implementar:** aprovação do proprietário para R1, decisão sobre disponibilidade inicial/backfill e aceitação do contrato persistente proposto. A forma de registrar cancelamento precisa preservar histórico sem violar as restrições atuais de ofertas já publicadas. Reavaliar segurança/locks de todos os comandos que possam competir com a desativação. Não exige acesso real ou retomada L-02F para preparar código; exige R2 e autorização ambiental para conclusão operacional.
+
+**Fronteira de implementação futura:** disponibilidade de parceiros e transições associadas, projeções/adapters e integração das telas existentes; sem cadastro/gestão de contas, leitor estudantil, upload, Spectra ou Figma. O contrato deve funcionar também por acesso direto autorizado e recusar bypass de regras; confirmação visual não é enforcement.
+
+**Validação proposta, ainda não executada:** inspeção dirigida do contrato; testes focados novos/afetados de ativo/agendado/inativo/rascunho, reativação, parceiro nunca associado e histórico; corrida publicação/desativação/reativação/associação, rollback e perda de resposta; UI somente das interações afetadas. Qualificação SQL transacional e de ACL/RLS em ambiente autorizado é necessária posteriormente. Não repetir a matriz visual completa de 36/36 por padrão nem usar fixture para declarar concorrência real.
+
+**Autorizações específicas:** implementação e alterações de contratos/SQL só após aprovação desta frente; execução de testes/build/typecheck, SQL em ambiente, credenciais/dados de teste, qualquer serviço externo, retomada L-02F ou alternativa, commit/push e deployment exigem autorização compatível e separada do presente documento. Nenhuma dessas ações é autorizada por esta recomendação. Aguardar orientação do proprietário.
+
+## 11. Limitações da avaliação
+
+- Revisão de decisão, dirigida ao MVP; não foi nova auditoria exaustiva, prova formal ou varredura completa de segurança/imports. Conclusões limitam-se ao código e documentos indicados.
+- Não houve testes, builds, typechecks, lint, imports de módulos do produto, execução de SQL, instalação ou inicialização de serviços/VMs. Aprovações offline e humanas são históricas e têm escopo próprio.
+- Sem acesso Supabase, Vercel, GitHub ou Figma; sem fetch, credenciais reais, dados pessoais ou reativação de projeto. Sincronismo remoto é apenas consistência com a ref local e baseline informado.
+- Schema/permissões/configuração atuais, entrega de e-mail e comportamento do servidor Auth não foram verificados. Há evidência documental de aplicações manuais anteriores, insuficiente para qualificar o runtime atual.
+- L-02F, B/C, aprovações offline, bloqueios e condições de retomada preservados. Não se propôs ambiente, instrumento, campanha ou remediação novos.
+- Roadmap original não identificado com segurança. M1–M7, A1–A6 e R1–R6 são índices deste relatório; referências históricas técnicas não foram convertidas em IDs do roadmap original.
+- Única criação desta revisão: `docs/mvp-readiness-and-prioritized-roadmap.md`. Nenhum roadmap histórico, código, contrato, migration/RPC/RLS, Spectra, pacote, Figma ou proteção de deployment alterado. Sem commit/push.
+
+### Estado final e verificação documental
+
+Revisão final limitada à leitura do documento, consistência de referências e comparação de integridade dos arquivos preexistentes. Resultado esperado e conferido no encerramento: branch/HEAD e índice preservados; rastreados sem alterações; 237 arquivos não rastreados preexistentes preservados, mais este documento (238 no total). Nenhuma remoção ou modificação dos 533 arquivos do inventário inicial. A confirmação final no chat reporta qualquer divergência encontrada; este registro não substitui evidência de validação funcional.
+
+
+## Encerramento local R1 — revisão para versionamento seletivo
+
+R1 concluída em implementação e validação local: `PARTNERS_OFFERS_PRESENTATION = CLOSED_PASS` e `PARTNERS_OFFERS_PERSISTENCE = IMPLEMENTED_AND_LOCAL_DB_VALIDATED`. Backfill/qualificação SQL PASS e concorrência 16/16 PASS, sem alteração funcional posterior às evidências. Contenções da RPC preservadas; dois skips históricos não foram convertidos em aprovação operacional. A falha sintática da primeira campanha permanece histórica.
+
+Esta revisão inclui os três documentos de R1 e não incorpora fontes históricas locais de outras frentes. Referências assim identificadas são contexto documental, não dependências executáveis ou arquivos garantidos em um clone do commit. A implementação e os testes selecionados usam somente arquivos do HEAD anterior, novos arquivos deste lote e ferramentas externas explicitamente documentadas. As frentes de contas/Auth não são incorporadas por referência.
+
+Próxima frente planejada: qualificação do acesso operacional (R2), sob autorização própria. Nenhuma implementação dessa frente, release, push ou retomada da L-02F faz parte deste encerramento.

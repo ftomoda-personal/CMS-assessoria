@@ -4,7 +4,7 @@ import type { Partner, PartnerStatus } from "./model";
 export type ListedPartner = Partner & { readonly status: PartnerStatus };
 export function derivePartners(partners: readonly Partner[], offers: readonly Offer[]): readonly ListedPartner[] {
   const counts = countPartnerOffers(offers);
-  return partners.map(partner => ({ ...partner, status: (counts.get(partner.id)?.total ?? 0) > 0 ? "active" : "inactive" }));
+  return partners.map(partner => ({ ...partner, status: "available" in partner ? partner.available === true ? "active" : partner.available === false ? "inactive" : "unknown" : (counts.get(partner.id)?.total ?? 0) > 0 ? "active" : "inactive" }));
 }
 
 export type PartnerFilter = "all" | PartnerStatus;

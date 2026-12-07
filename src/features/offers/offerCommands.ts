@@ -8,6 +8,10 @@ export function dispatchOfferCommand(repository: ReturnType<typeof createOffersW
  const target = command.id === null ? undefined : data.offers.find(offer => offer.id === command.id);
  if (command.id !== null && !target) throw new MutationError("missing");
  if (command.id !== null) parsePersistedUuid(command.id);
+ const association = command.kind === "save" ? target?.publishedAt ? target.partnerId : command.content.partnerId : target?.partnerId;
+ const requiresAvailable = command.kind === "activate" || (command.kind === "enabled" && command.enabled)
+  || (command.kind === "save" && (command.publish || (!target && !!association) || (!!target && association !== target.partnerId)));
+ if (requiresAvailable && (!association || data.partners.find(p => p.id === association)?.available !== true)) throw new MutationError("domain");
  if (command.kind === "save") {
   const partnerId = command.content.partnerId;
   if (partnerId) {

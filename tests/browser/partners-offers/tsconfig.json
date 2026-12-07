@@ -1,1 +1,1 @@
-{"extends":"../../../tsconfig.app.json","compilerOptions":{"types":["node","vite/client"]},"include":["./**/*.ts","./**/*.tsx","../fakeClient.ts","../fakeCurrentAccount.ts","../../partners-offers-fixture.test.ts"]}
+{"extends":"../../../tsconfig.app.json","compilerOptions":{"types":["node","vite/client"]},"include":["./**/*.ts","./**/*.tsx","../fakeClient.ts","../fakeCurrentAccount.ts","../../partners-offers-fixture.test.ts","../../partner-availability.test.ts"]}

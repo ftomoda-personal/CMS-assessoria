@@ -16,7 +16,7 @@ export type PartnerReadByIdResult =
   | { readonly kind: "failure"; readonly reason: "service" | "response" | "mapping" }
   | { readonly kind: "inconclusive"; readonly reason: "absent-or-invisible" };
 
-const columns = "id,name,website,logo_path,logo_name,ever_associated";
+const columns = "id,name,website,logo_path,logo_name,ever_associated,available";
 const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
 
 /** Isolated read-only API. No operational imports, cache, URL resolver or mutations. */

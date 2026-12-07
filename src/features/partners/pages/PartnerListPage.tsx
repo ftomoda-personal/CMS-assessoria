@@ -11,7 +11,7 @@ import { countPartnerOffers, derivePartners, filterPartners, listFilters, PAGE_S
 import type { PartnerFilter } from "../list";
 import { PartnersTable } from "../components/PartnersTable";
 import "../../../components/listings.css";
-import { useSyntheticPartnerAvailability } from "../presentation/availability";
+import { usePartnerAvailability } from "../presentation/availability";
 import "../partners.css";
 import type { PartnerNotice } from "./CreatePartnerPage";
 
@@ -21,8 +21,8 @@ export function PartnerListPage({ notice, onDismissNotice }: { notice: PartnerNo
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<PartnerFilter>("all");
   const [page, setPage] = useState(() => notice ? Math.floor(Math.max(0, partners.findIndex(partner => partner.id === notice.partnerId)) / PAGE_SIZE) + 1 : 1);
-  const availability = useSyntheticPartnerAvailability();
-  const searched = searchPartners(derivePartners(partners, offers).map(partner => availability ? { ...partner, status: availability.isEligible(partner.id) ? "active" as const : "inactive" as const } : partner), query);
+  const availability = usePartnerAvailability();
+  const searched = searchPartners(derivePartners(partners, offers).map(partner => availability ? { ...partner, status: availability.enabledIds.has(partner.id) ? "active" as const : availability.disabledIds.has(partner.id) ? "inactive" as const : "unknown" as const } : partner), query);
   const filtered = filterPartners(searched, filter);
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const currentPage = Math.min(page, Math.max(1, totalPages));

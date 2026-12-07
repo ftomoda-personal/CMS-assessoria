@@ -23,7 +23,7 @@ function evidenced(error: MutationError, evidence: PartnerWriteFailureEvidence):
   failureEvidence.set(error, Object.freeze(evidence));
   return error;
 }
-const columns = "id,name,website,logo_path,logo_name,ever_associated";
+const columns = "id,name,website,logo_path,logo_name,ever_associated,available";
 
 function editable(content: PartnerEditableContent): PartnerEditableContent {
   if (typeof content.name !== "string" || typeof content.website !== "string" || !content.name.trim() || !content.website.trim()) throw new MutationError("domain");

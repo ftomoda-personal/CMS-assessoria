@@ -1,3 +1,4 @@
+import type { PartnerAvailabilityResult } from "./availabilityRepository.ts";
 import { MutationError } from "../../lib/supabase/mutation.ts";
 import type { PartnerWriteResult, PartnerDeleteResult } from "./supabaseWriteRepository";
 import type { OfferWriteResult, OfferDeleteResult } from "../offers/supabaseWriteRepository";
@@ -9,7 +10,7 @@ export function createPartnerMutationController(deps: { valid(): Promise<boolean
  let generation = 0;
  return {
   invalidate() { generation++; sealed = true; },
-  async run(dispatch: () => Promise<PartnerWriteResult | PartnerDeleteResult | OfferWriteResult | OfferDeleteResult>) {
+  async run<T extends PartnerWriteResult | PartnerDeleteResult | OfferWriteResult | OfferDeleteResult | PartnerAvailabilityResult>(dispatch: () => Promise<T>) {
    if (pending || sealed) return;
    pending = true; const ticket = generation; deps.publish("pending");
    const valid = async () => ticket === generation && await deps.valid() && ticket === generation;

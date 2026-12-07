@@ -21,7 +21,7 @@ export function PartnersTable({ partners, counts }: { partners: readonly ListedP
         <TableCell className="partner-desktop-only">{partner.website}</TableCell>
         <TableCell className="partner-wide-count">{counts.get(partner.id)?.active ?? 0}</TableCell>
         <TableCell className="partner-wide-count">{counts.get(partner.id)?.total ?? 0}</TableCell>
-        <TableCell><StatusBadge variant={partner.status === "active" ? "success" : "error"}>{partner.status === "active" ? "Ativo" : "Inativo"}</StatusBadge></TableCell>
+        <TableCell><StatusBadge variant={partner.status === "active" ? "success" : partner.status === "inactive" ? "error" : "warning"}>{partner.status === "active" ? "Ativo" : partner.status === "inactive" ? "Inativo" : "Estado desconhecido"}</StatusBadge></TableCell>
         <TableCell><IconButton icon={Pencil} variant="tertiary" size="small" aria-label={`Editar parceiro: ${partner.name}`} onClick={() => navigate(`/partners/${encodeURIComponent(partner.id)}/edit`)} /></TableCell>
       </TableRow>)}
       {partners.length === 0 && <TableRow><TableCell colSpan={6}><span role="status">Nenhum parceiro encontrado.</span></TableCell></TableRow>}

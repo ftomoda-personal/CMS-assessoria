@@ -10,6 +10,7 @@ import { SyntheticPartnerAvailabilityContext } from "../../../src/features/partn
 import { lab, seed, availabilitySnapshot, subscribeAvailability, setPartnerEnabled, isPartnerEligible, scheduleCancellationHistory } from "./client";
 import { control } from "../fakeClient";
 import "./fixture.css";
+const usePersistentContract = new URLSearchParams(window.location.search).get("availability") === "persistent-contract";
 seed();
 if (!/^\/(?:offers|partners)(?:\/|$)/.test(window.location.pathname)) window.history.replaceState(null, "", "/offers");
 export function Fixture() {
@@ -33,7 +34,7 @@ export function Fixture() {
       </div><pre aria-label="Registro da fixture">{log}</pre>
       <p>Incerteza não é resolvida por refresh. Reiniciar abandona só esta simulação e limpa apenas sua chave local de guarda nesta origem isolada.</p>
     </aside>
-    <SyntheticPartnerAvailabilityContext.Provider value={{ ...availability, isEligible: isPartnerEligible, setEnabled: setPartnerEnabled }}><App /></SyntheticPartnerAvailabilityContext.Provider>
+    {usePersistentContract ? <App /> : <SyntheticPartnerAvailabilityContext.Provider value={{ ...availability, isEligible: isPartnerEligible, setEnabled: setPartnerEnabled }}><App /></SyntheticPartnerAvailabilityContext.Provider>}
   </div>;
 }
 createRoot(document.getElementById("root")!).render(<Fixture />);

@@ -22,6 +22,8 @@ import type { OfferCommand } from "../features/offers/offerCommands";
 import { createDurableGuard, durableCreateKey } from "./durableCreateGuard";
 import { recoveryIsolation, subscribeRecoveryIsolation } from "../features/auth/recovery/browserIsolation";
 import { useSyntheticPartnerAvailability } from "../features/partners/presentation/availability";
+import type { PartnerAvailabilityReceipt } from "../lib/supabase/database.types";
+import { partnerAvailabilityRepository, isAvailabilityWriteRejected, availabilityReceiptMessage } from "../features/partners/availabilityRepository";
 export function CmsDataProvider({ children }: { children: ReactNode }) {
   const availability = useSyntheticPartnerAvailability();
   const { session, authorization } = useAuth();
@@ -36,6 +38,7 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
     const changed = (event: StorageEvent) => { if (event.key === durableCreateKey || event.key === null) setDurableVersion(value => value + 1); };
     window.addEventListener("storage", changed); return () => window.removeEventListener("storage", changed);
   }, []);
+  const [availabilityMessage, setAvailabilityMessage] = useState("");
   const [partnerSubmissionFeedback, setPartnerSubmissionFeedback] = useState<string | null>(null);
   const [mutationNotice, setMutationNotice] = useState<MutationSuccessNotice | null>(null);
   const [mutationState, setMutationState] = useState<PartnerMutationState>("idle");
@@ -56,6 +59,7 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
     mutationAbort.current?.abort(); mutation.current?.invalidate();
     if (busy.current) setMutationState("uncertain");
     setMutationNotice(null);
+    setAvailabilityMessage("");
     setScope(session);
     void loader.load(authorization === "authorized" && Boolean(session));
     return () => loader.clear();
@@ -82,7 +86,7 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
       setMutationState(previous => previous === "refresh-failed" ? "confirmed" : previous);
     }
   }
-  async function mutatePartner(operation: "create" | "update" | "delete", id?: string, content?: PartnerEditableContent, offerCommand?: OfferCommand) {
+  async function mutatePartner(operation: "create" | "update" | "delete", id?: string, content?: PartnerEditableContent, offerCommand?: OfferCommand, availabilityCommand?: { id: string; available: boolean }): Promise<boolean> {
     {
       // Read the loader synchronously: focus can start a refresh before React rerenders.
       const latest = loader.getSnapshot();
@@ -91,9 +95,10 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
         ready: visible.status === "ready" && latest.status === "ready",
         refreshing: Boolean(latest.refreshing), refreshFailed: Boolean(latest.refreshFailed),
         createBlocked: offerCommand ? offerCommand.kind === "save" && offerCommand.id === null && blocked("offer-create") : operation === "create" && blocked("partner-create"),
-      }, setPartnerSubmissionFeedback)) return;
+      }, setPartnerSubmissionFeedback)) return false;
     }
     setMutationNotice(null);
+    if (availabilityCommand) setAvailabilityMessage("");
     setPartnerSubmissionFeedback(null);
     busy.current = true;
     setMutationState("pending");
@@ -102,13 +107,14 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
     const current = () => active.current.session === origin && active.current.authorization === "authorized" && recoveryIsolation.allows(origin) && !controller.signal.aborted;
     try {
       const guard = await createSessionContinuityGuard(supabase, { signal: controller.signal });
-      if (!current()) return;
+      if (!current()) return false;
       const identity = await verifiedMutationIdentity(supabase, controller.signal);
       await assertSessionContinuity(guard, supabase, controller.signal);
       const attempt = createMutationAttempt({ sessionGuard: guard, signal: controller.signal });
-      const definitivelyRejected = (error: unknown) => offerCommand ? isOfferWriteRejected(error)
+      const definitivelyRejected = (error: unknown) => availabilityCommand ? isAvailabilityWriteRejected(error) : offerCommand ? isOfferWriteRejected(error)
         : error instanceof MutationError && getPartnerWriteFailureEvidence(error)?.state === "database-rejected"
           && isDefinitiveDatabaseRejection(error.code, error.httpStatus);
+      const availabilityObservation: { receipt?: PartnerAvailabilityReceipt } = {};
       let refreshConfirmed = false;
       let syntheticEligibilityRejected = false;
       const coordinator = createPartnerMutationController({
@@ -137,6 +143,11 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
             syntheticEligibilityRejected = true;
             throw new MutationError("domain");
           }
+        }
+        if (availabilityCommand) {
+          const observation = await partnerAvailabilityRepository.setAvailable(availabilityCommand.id, availabilityCommand.available, options);
+          if (observation.outcome === "confirmed") availabilityObservation.receipt = observation.receipt;
+          return observation;
         }
         if (offerCommand) return dispatchOfferCommand(offersWriteRepository, offerCommand, loader.getSnapshot(), options);
         if (operation === "create" && content) return partnersWriteRepository.create(content, options);
@@ -178,6 +189,13 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
           throw error;
         } finally { setDurableVersion(value => value + 1); }
       });
+      if (availabilityCommand) {
+        if (result && current() && availabilityObservation.receipt) {
+          setAvailabilityMessage(availabilityReceiptMessage(availabilityObservation.receipt));
+          return refreshConfirmed;
+        }
+        return false;
+      }
       if (result && current()) {
         if (refreshConfirmed) setMutationNotice(mutationSuccessNotice(offerCommand ? "offer" : "partner",
           offerCommand ? offerCommand.kind === "save" ? offerCommand.id === null ? "create" : "update" : offerCommand.kind : operation));
@@ -185,8 +203,9 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
       }
     } catch { if (current()) setMutationState("rejected"); }
     finally { if (!current()) setMutationState("uncertain"); busy.current = false; }
+    return false;
   }
-  return <Context.Provider value={{ ...visible, mutationState, mutationNotice, dismissMutationNotice: () => setMutationNotice(null), partnerSubmissionFeedback, partnerCreateBlocked, offerCreateBlocked, refreshData, mutatePartner, mutateOffer: command => mutatePartner("create", undefined, undefined, command) }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ ...visible, availabilityMessage, setPartnerAvailable: (id, available) => mutatePartner("update", id, undefined, undefined, { id, available }), mutationState, mutationNotice, dismissMutationNotice: () => setMutationNotice(null), partnerSubmissionFeedback, partnerCreateBlocked, offerCreateBlocked, refreshData, mutatePartner: async (...args) => { await mutatePartner(...args); }, mutateOffer: async command => { await mutatePartner("create", undefined, undefined, command); } }}>{children}</Context.Provider>;
 }
 export function CmsReadNotice() {
   const { status } = useCmsData();

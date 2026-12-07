@@ -1,7 +1,9 @@
-/** Presentation derived from all existing Offer associations. Never persisted. */
-export type PartnerStatus = "active" | "inactive";
+/** Status presentation uses explicit availability in the integrated application. */
+export type PartnerStatus = "active" | "inactive" | "unknown";
 export interface Partner {
   readonly id: string;
+  /** Persisted availability; absent only in legacy isolated mocks. */
+  readonly available?: boolean | null;
   readonly name: string;
   readonly website: string;
   readonly logoUrl?: string;

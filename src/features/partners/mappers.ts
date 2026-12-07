@@ -14,10 +14,12 @@ export interface PartnerLogo {
 /** Compatible with existing UI consumers; mocks need not pretend to be persisted. */
 export interface PersistedPartner extends Partner {
   readonly everAssociated: boolean;
+  readonly available: boolean | null;
   readonly logo?: PartnerLogo;
 }
 
 export function mapPartnerRow(row: PartnerRow, resolvedPublicUrl?: string): PersistedPartner {
+  if (row.available !== undefined && row.available !== null && typeof row.available !== "boolean") throw new Error("Invalid Partner availability");
   if (row.logo_path === null && row.logo_name !== null) {
     throw new Error("Invalid Partner logo metadata");
   }
@@ -26,6 +28,7 @@ export function mapPartnerRow(row: PartnerRow, resolvedPublicUrl?: string): Pers
   }
   return {
     id: row.id,
+    available: row.available === true ? true : row.available === false ? false : null,
     name: row.name,
     website: row.website,
     everAssociated: row.ever_associated,
