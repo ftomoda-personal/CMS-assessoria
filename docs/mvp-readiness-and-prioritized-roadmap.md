@@ -310,3 +310,19 @@ R1 concluída em implementação e validação local: `PARTNERS_OFFERS_PRESENTAT
 Esta revisão inclui os três documentos de R1 e não incorpora fontes históricas locais de outras frentes. Referências assim identificadas são contexto documental, não dependências executáveis ou arquivos garantidos em um clone do commit. A implementação e os testes selecionados usam somente arquivos do HEAD anterior, novos arquivos deste lote e ferramentas externas explicitamente documentadas. As frentes de contas/Auth não são incorporadas por referência.
 
 Próxima frente planejada: qualificação do acesso operacional (R2), sob autorização própria. Nenhuma implementação dessa frente, release, push ou retomada da L-02F faz parte deste encerramento.
+
+
+## Cadastro administrativo de usuários — incremento contido em 08/12/2026
+
+`ADMIN_USER_REGISTRATION = IMPLEMENTED_CONTAINED`: comando autorizado, validação reaproveitada, intenção privada persistente sem Auth UUID inventado, função pretendida sem elegibilidade, duplicidade transacional e recusa de Auth preexistente. Migration incremental apenas em fonte, sem grants ou exposição. Ver [contrato e evidências](admin-user-registration-contained.md).
+
+107 testes locais direcionados/regressões PASS, typecheck PASS, lint PASS com dois avisos históricos. Qualificação PostgreSQL e duas specs concorrentes preparadas, **NOT_EXECUTED**. Convite, reenvio, reconciliação e ativação não implementados; RN-01 a RN-08 permanecem obrigatórias conforme matriz do documento. A coexistência operacional com o protocolo legado e a equivalência Auth precisam de qualificação antes de exposição.
+
+Classificações anteriores e bloqueios preservados, incluindo ACCESS_LOCAL_QUALIFICATION = BLOCKED, ambiente integrado e L-02F suspensos. Nenhum serviço, acesso remoto, migration aplicada, commit ou push. Próxima intervenção recomendada: revisão técnica dirigida do cadastro contido, sob orientação do proprietário; não iniciar nova implementação.
+
+
+## Revisão dirigida do cadastro administrativo — 08/12/2026
+
+`ADMIN_USER_REGISTRATION_REVIEW = READY_FOR_CONTAINED_COMMIT`. Revisão exclusivamente estática/documental, sem bloqueador identificado para versionamento contido. [Resultado e proposta exata](admin-user-registration-contained.md#revisão-técnica-dirigida--08122026): três findings médios (coordenação legada, fronteira Auth e projeção/transição futura) e um baixo (contenção de locks); impedem exposição ou exigem tratamento futuro, sem ampliar a classificação do cadastro. Nenhum teste repetido; 107 PASS históricos e SQL/specs NOT_EXECUTED preservados.
+
+Proposta: oito novos arquivos e somente as duas seções deste incremento neste roadmap; preservar integralmente os hunks R2 anteriores excluídos e docs/cms-local-database-validation.md fora do lote. Mensagem: `feat(accounts): implement contained administrative user registration`. Próxima intervenção única recomendada: commit seletivo sob autorização expressa. Sem staging, commit, push, remediação, ambiente ou acesso remoto; bloqueios operacionais e suspensão L-02F mantidos.
