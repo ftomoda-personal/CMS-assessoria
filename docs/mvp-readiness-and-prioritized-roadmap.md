@@ -326,3 +326,23 @@ Classificações anteriores e bloqueios preservados, incluindo ACCESS_LOCAL_QUAL
 `ADMIN_USER_REGISTRATION_REVIEW = READY_FOR_CONTAINED_COMMIT`. Revisão exclusivamente estática/documental, sem bloqueador identificado para versionamento contido. [Resultado e proposta exata](admin-user-registration-contained.md#revisão-técnica-dirigida--08122026): três findings médios (coordenação legada, fronteira Auth e projeção/transição futura) e um baixo (contenção de locks); impedem exposição ou exigem tratamento futuro, sem ampliar a classificação do cadastro. Nenhum teste repetido; 107 PASS históricos e SQL/specs NOT_EXECUTED preservados.
 
 Proposta: oito novos arquivos e somente as duas seções deste incremento neste roadmap; preservar integralmente os hunks R2 anteriores excluídos e docs/cms-local-database-validation.md fora do lote. Mensagem: `feat(accounts): implement contained administrative user registration`. Próxima intervenção única recomendada: commit seletivo sob autorização expressa. Sem staging, commit, push, remediação, ambiente ou acesso remoto; bloqueios operacionais e suspensão L-02F mantidos.
+
+
+## Orquestração administrativa de convites — incremento contido em 08/12/2026
+
+`ADMIN_INVITATION_ORCHESTRATION = IMPLEMENTED_CONTAINED`. [Arquitetura, RN e evidências](admin-invitation-orchestration-contained.md): tentativas privadas exclusivas com versão, reserva confirmada antes do efeito externo, autorização administrativa revalidada, gateway/política de prova somente sintéticos, falha/parcial/indeterminação, expiração comprovada, reenvio administrativo e reconciliação contidos. Confirmação de processamento não é entrega ou ativação; nenhum cliente Auth/binding operacional.
+
+51 novos testes PASS na rodada final; 107 regressões relacionadas preservadas (rodada conjunta anterior 157/157, antes do cenário adicional). Typecheck/lint PASS, dois avisos históricos. Qualification SQL e duas specs preparadas, NOT_EXECUTED. Transição para conta pending apenas preparada, sem conta/membership concedida.
+
+Priorizar um único protocolo na futura composição e retirar o legado somente após confirmação de consumidores/ACLs e reconciliação das operações antigas; histórico preservado e sem unicidade global alegada. Nome e sobrenome separados e foto opcional persistida requerem intervenção funcional específica antes do binding, sem inventar dados das intenções antigas. Fronteira Auth/proveniência/expiração oficiais, equivalência de email, temporalidade do bearer e qualificação PostgreSQL continuam gates. RN-06/ativação e o fluxo operacional permanecem pendentes.
+
+Classificações anteriores e quatro findings do cadastro preservados; ACCESS_LOCAL_QUALIFICATION = BLOCKED, 21 cenários NOT_EXECUTED, preparação integrada e L-02F suspensas. Sem serviços, migrações aplicadas, privilégios operacionais, acesso remoto, commit ou push. Próxima intervenção única recomendada: revisão técnica dirigida da orquestração contida antes de versionamento, sob orientação do proprietário.
+
+
+## Revisão dirigida da orquestração de convites — 08/12/2026
+
+`ADMIN_INVITATION_ORCHESTRATION_REVIEW = READY_FOR_CONTAINED_COMMIT`. [Revisão estática/documental e proposta seletiva](admin-invitation-orchestration-contained.md#revisão-técnica-dirigida--08122026): sem finding crítico/alto ou bloqueador da fonte contida sob seus contratos explícitos. Quatro médios (revogação após reserva/bearer, proveniência/terminalidade Auth e validade de links, coexistência legada, transição pending/dados funcionais) e dois baixos (locks amplos e rollback diante de connector que viole a sessão nova) permanecem documentados, sem remediação.
+
+Versão local nova não invalida link Auth anterior; reserva não equivale a autorização permanente nem desfaz efeitos externos. Reenvio/reconciliação só com evidência suficiente; nenhum envio, ativação ou integração operacional qualificados. 51 novos PASS e 107 relacionados PASS são evidências anteriores, sem repetição; SQL e duas specs NOT_EXECUTED. Classificações, pendências e bloqueios anteriores preservados.
+
+Proposta: oito novos arquivos mais somente as duas seções da orquestração neste roadmap; hunks R2 anteriores e docs/cms-local-database-validation.md continuam excluídos. Mensagem: `feat(accounts): implement contained invitation orchestration`. Próxima intervenção única: commit seletivo sob autorização expressa. Sem staging, commit, push, ambiente, consulta externa, remediação ou nova implementação.
