@@ -2,6 +2,20 @@
 
 Revisão estratégica em 07/12/2026, America/Sao_Paulo. Análise estática e documental dirigida; nenhuma implementação ou execução de validação funcional. Este documento complementa o histórico, sem substituir roadmaps, decisões ou evidências anteriores. Propostas abaixo dependem de aprovação do proprietário.
 
+## Revisão final do leitor estudantil — canal e continuidade em 07/12/2026
+
+[Revisão e proposta seletiva](student-catalog-contained-reader.md): IMPLEMENTED_CONTAINED preservado, sem finding crítico/alto no escopo sem binding. Duas pendências médias bloqueiam exposição: canal/principal não qualificado para o SELECT e validade do bearer durante a segunda leitura não reavaliada até a resposta. Projeção de sete campos compatível; status/publishedAt são evidência técnica do contrato, sem novo conteúdo visual. Os 77 PASS anteriores não foram repetidos; PostgreSQL/integração permanecem pendentes.
+
+Recomendação documental de canal A: operação estudantil delimitada no handler existente, reutilizando Auth/transporte, **com principal estudantil separado** e projeção privada de menor privilégio, sem ampliar reader de conta atual ou permissões administrativas. Função privada/SECURITY DEFINER, instante de autenticação, orçamento e limites de revogação ainda exigem decisão/revisão do proprietário; nada implementado ou concedido. Snapshot não é garantia de revogação retroativa.
+
+Proposta de commit: cinco novos arquivos do leitor e somente esta seção e a seção “R5 — leitor estudantil contido” do roadmap. Excluir históricos acumulados de acesso/ambiente e outros não rastreados; índice continua vazio. Após revisão e eventual commit autorizado, próxima intervenção única recomendada: comando contido de mudança de função/desativação com proteção autoritativa da própria conta e do último admin ativo, sem exposição/grants e sem nova preparação ambiental. Cadastro/convite automático/senha/ativação/gestão/catálogo continuam MVP obrigatório; binding pode aguardar para evolução em fonte, mas não para uso operacional. Aguardar autorização.
+
+## R5 — leitor estudantil contido em 07/12/2026
+
+**STUDENT_CATALOG_READER = IMPLEMENTED_CONTAINED**. [Arquitetura, projeção e verificações](student-catalog-contained-reader.md): serviço server-side sem binding, query SELECT parametrizada com conta/membership/ofertas em snapshot único, status SQL existente e parceiro disponível; projeção mínima compatível com cards/modal aprovados. Default unavailable, sem HTTP/RPC/grants/migration ou alteração visual. 42 testes leitor/apresentação + 35 regressões da conta atual PASS; typecheck/lint/whitespace PASS, dois avisos lint preexistentes. PostgreSQL preparado NOT_EXECUTED; RLS/Auth/canal/integração não aprovados.
+
+R5 avança somente em fonte contida; ACCESS_LOCAL_QUALIFICATION permanece BLOCKED e 21 cenários integrados NOT_EXECUTED. Preparação ambiental e L-02F suspensas; R1 e apresentação preservados. Próxima intervenção única: revisar incremento e decidir contrato do canal/principal estudantil antes de binding, sem novos grants/ambiente automáticos. Cadastro/convite/senha/ativação, gestão e proteções administrativas continuam obrigatórios. Esta atualização substitui a recomendação anterior de implementar a parcela agora concluída.
+
 ## Atualização R1 — concorrência local concluída em 07/12/2026
 
 **PARTNERS_OFFERS_PERSISTENCE = IMPLEMENTED_AND_LOCAL_DB_VALIDATED**. Após correção exclusivamente sintática dos 16 specs, os 16 cenários passaram uma única vez cada, com verificação de bloqueios/liberações, conflitos esperados, recibos e invariantes. Os PASS anteriores de backfill/qualificação permanecem aplicáveis; produto, migrations e demais testes não mudaram. [Detalhes e resultados individuais](cms-local-database-validation.md).
