@@ -366,3 +366,25 @@ Bloqueador operacional explícito: se Auth não permitir distinguir tentativa vi
 Recibo histórico não é autorização atual: replay revalida estado/função/membership/tentativa e não reativa disabled. Exceção de reenvio restrita à pending canônica; origem do vínculo preservada, prova nova exige tentativa vigente. Se Auth não permitir prova suficiente de tentativa/conclusão/senha, decidir mecanismo próprio revisado antes de binding, sem reduzir evidência a sessão/reset/email. 62 novos PASS e 212 relacionados são históricos; SQL e quatro specs/cinco permutações NOT_EXECUTED, sem testes repetidos.
 
 Proposta: dez novos arquivos mais somente as duas seções deste incremento no roadmap; hunks R2 anteriores e docs/cms-local-database-validation.md excluídos. Mensagem: `feat(accounts): implement contained account activation and admission`. Próxima intervenção única recomendada: commit seletivo sob autorização expressa. Sem staging, commit, push, remediação, ambiente ou consulta externa; classificações/bloqueios anteriores e suspensão L-02F preservados.
+
+
+## Persistência cadastral — incremento contido em 09/12/2026
+
+`USER_PROFILE_PERSISTENCE = IMPLEMENTED_CONTAINED`. [Modelo e evidências](user-profile-persistence-contained.md): perfil privado canônico com nomes separados, origem imutável na intenção, histórico incompleto explícito sem split/backfill especulativo e continuidade por vínculo para conta pending/active. Cadastro usa nova sobrecarga privada; ativação/admissão e apresentação preservadas.
+
+Foto opcional: contrato privado Storage-compatible, bytes apenas no storage sintético dos testes, referência/metadados e reserva/resultado no PostgreSQL em fonte. Validação parcial de PNG/JPEG e 2 MiB; não é decoder/CRC/sanitização completos. Confirmação de armazenamento e COMMIT de associação são distintos; indeterminação/orfandade exige reconciliação, sem retry ou delete automático. Contratos de futura substituição/remoção/resolução preparados, sem bucket, grants, binding ou upload real.
+
+54 novos testes PASS finais; 206 relacionados PASS na rodada conjunta anterior (259/259 com 53 novos, antes do cenário adicional). Typecheck/lint PASS, dois avisos históricos. Duas qualificações SQL e duas specs concorrentes preparadas, NOT_EXECUTED. Ainda pendentes qualificação real de PostgreSQL/Storage/decodificação, edição/projeção administrativa e coordenação dos writers legados.
+
+Registro histórico da decisão inicialmente pendente: convite após falha de foto. A alternativa A foi depois expressamente aprovada na RN-09 abaixo; a composição mantém resultados separados e não dispara convite, mas informa a elegibilidade condicional para prosseguimento. Classificações e findings anteriores preservados; ACCESS_LOCAL_QUALIFICATION = BLOCKED, 21 cenários NOT_EXECUTED, ambiente integrado e L-02F suspensos. Sem serviços, acesso remoto, migrations aplicadas, credenciais, commit ou push. Próxima intervenção única recomendada: revisão técnica dirigida deste incremento contido antes de versionamento.
+
+
+## RN-09 e revisão dirigida da persistência cadastral — 09/12/2026
+
+RN-09 expressamente aprovada: foto opcional não impede convite elegível após cadastro confirmado, inclusive failed/uncertain/stored-unassociated; preservar aviso, objeto e reconciliação sem retry/delete. Cadastro indeterminado/não confirmado bloqueia; autorização negativa bloqueia. `continuation` explicita elegibilidade, revalidação obrigatória, pendências e feedback, sem gateway/envio/entrega confirmados. RN-01 a RN-08 preservadas.
+
+`USER_PROFILE_PERSISTENCE_REVIEW = READY_FOR_CONTAINED_COMMIT`. [Matriz e revisão dirigida](user-profile-persistence-contained.md#rn-09-e-revisão-técnica-dirigida--09122026): sem finding crítico/alto ou impeditivo para fonte contida; cinco médios (validação integral de imagem, Storage privado/ACK/disponibilidade, durabilidade/reconciliação, writers legados e PostgreSQL/owner/hooks/cascatas) e dois baixos (locks/versão e estados agregados) permanecem gates/limitações. Binding/meta da reserva são duráveis; ACK pré-finish e classificação stored-unassociated podem ser apenas do processo, exigindo inspeção privada após crash.
+
+78 testes direcionados PASS (24 RN-09 +54 afetados), typecheck/lint PASS com dois avisos históricos. Os 206 relacionados anteriores não foram repetidos. Duas qualificações SQL e duas specs NOT_EXECUTED e inalteradas. Sem ambiente, acesso remoto, foto real, bucket/policy/grant ou integração operacional.
+
+Proposta: quinze caminhos (onze novos e quatro modificados), incluindo novo teste RN-09; somente as duas seções do perfil neste roadmap, preservando hunks R2 e demais alterações excluídas. Mensagem: `feat(accounts): implement contained user profile persistence`. Próxima intervenção única: commit seletivo sob autorização expressa. Sem staging/commit/push ou remediação adicional; ACCESS_LOCAL_QUALIFICATION BLOCKED, 21 cenários NOT_EXECUTED, preparação integrada e L-02F suspensas mantidos.

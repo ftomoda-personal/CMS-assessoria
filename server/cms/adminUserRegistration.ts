@@ -6,12 +6,12 @@ import { validatePreviewPhoto } from '../../src/features/student-registration/ph
 import type { AccountRole } from '../../src/features/accounts/domain.ts';
 export interface RegistrationWrite {
  readonly registrationId:string;readonly actorUserId:string;readonly email:string;
- readonly displayName:string;readonly role:AccountRole;readonly photoRequested:boolean;
+ readonly displayName:string;readonly firstName:string;readonly lastName:string;readonly role:AccountRole;readonly photoRequested:boolean;
 }
 export type RegistrationIdentityObservation = Readonly<{emailKey:string;kind:'absent'|'cms-existing'|'auth-existing'|'inconclusive'|'unavailable'}>;
 export type RegistrationDecision='accepted'|'duplicate-email'|'auth-reconciliation-required';
 export type RegistrationResult=
- | {readonly kind:'accepted';readonly registrationId:string;readonly status:'pending_invitation';readonly role:AccountRole;readonly photoPersisted:false}
+ | {readonly kind:'accepted';readonly registrationId:string;readonly profileId:string;readonly status:'pending_invitation';readonly role:AccountRole;readonly photoPersisted:false}
  | {readonly kind:'invalid-data'|'unauthorized'|'duplicate-email'|'auth-reconciliation-required'|'conflict'|'unavailable'}
  | {readonly kind:'uncertain';readonly registrationId:string};
 export interface RegistrationDependencies {
@@ -36,9 +36,11 @@ export const registrationEmailKey=(email:string)=>email.trim().replace(/[A-Z]/g,
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v)&&v!=='00000000-0000-0000-0000-000000000000';
 const record=(v:unknown):Record<string,unknown>|null=>v!==null&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:null;
 export function parseRegistrationReceipt(value:unknown,w:RegistrationWrite) {
- const r=record(value);if(!r||Object.keys(r).sort().join()!=='actor_user_id,decision,display_name,email,email_key,photo_requested,registration_id,role,status,version'
+ const r=record(value);if(!r||Object.keys(r).sort().join()!=='actor_user_id,decision,display_name,email,email_key,first_name,last_name,photo_requested,profile_id,registration_id,role,status,version'
  ||r.registration_id!==w.registrationId||r.actor_user_id!==w.actorUserId||r.email!==w.email
  ||r.email_key!==registrationEmailKey(w.email)||r.display_name!==w.displayName||r.role!==w.role
+ ||r.first_name!==w.firstName||r.last_name!==w.lastName
+ ||(r.decision==='accepted'?!uuid(r.profile_id):r.profile_id!==null)
  ||r.photo_requested!==w.photoRequested||r.status!=='pending_invitation'||r.version!==1
  ||!['accepted','duplicate-email','auth-reconciliation-required'].includes(r.decision as string))return null;
  return r.decision as RegistrationDecision;
@@ -54,6 +56,7 @@ export function createAdminUserRegistration(deps?:RegistrationDependencies) {
   ||(r.role!=='student'&&r.role!=='administrator'))return {kind:'invalid-data'};
  const form=adaptUserRegistration({firstName:r.firstName,lastName:r.lastName,email:r.email,role:r.role});
  if(Object.keys(form.errors).length)return {kind:'invalid-data'};
+ const firstName=r.firstName.trim(),lastName=r.lastName.trim();
  const photo=r.photo;
  if(photo!==undefined&&photo!==null&&!(photo instanceof File))return {kind:'invalid-data'};
  if(!deps||signal?.aborted||!Number.isSafeInteger(deps.deadlineMs)||deps.deadlineMs<1||deps.deadlineMs>2_147_483_647)return {kind:'unavailable'};
@@ -76,13 +79,13 @@ export function createAdminUserRegistration(deps?:RegistrationDependencies) {
    if(observation.kind==='auth-existing')return {kind:'auth-reconciliation-required'};
    if(observation.kind!=='absent')return {kind:'unavailable'};
    id=deps.newRegistrationId();if(!uuid(id))return {kind:'unavailable'};
-   const write=Object.freeze({registrationId:id,actorUserId:actor.userId,email,displayName:form.fields.displayName,role:form.role,photoRequested:Boolean(photo)});
+   const write=Object.freeze({registrationId:id,actorUserId:actor.userId,email,displayName:form.fields.displayName,firstName,lastName,role:form.role,photoRequested:Boolean(photo)});
    current();dispatched=true;const outcome=await deps.persist(write,controller.signal);current();
    if(outcome.kind==='rejected'&&outcome.rollback==='confirmed')return {kind:outcome.reason};
    if(outcome.kind!=='committed')return stopped();
    const decision=parseRegistrationReceipt(outcome.receipt,write);if(!decision)return stopped();
    if(decision!=='accepted')return {kind:decision};
-   return Object.freeze({kind:'accepted',registrationId:id,status:'pending_invitation',role:write.role,photoPersisted:false});
+   return Object.freeze({kind:'accepted',registrationId:id,profileId:(outcome.receipt as {profile_id:string}).profile_id,status:'pending_invitation',role:write.role,photoPersisted:false});
   };
   return await Promise.race([work(),timeout]);
  } catch {return stopped();}finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);controller.abort();}

@@ -6,14 +6,14 @@ import type { RegistrationDependencies,RegistrationWrite } from '../server/cms/a
 const a='11111111-1111-4111-8111-111111111111',id='22222222-2222-4222-8222-222222222222';
 const fields={firstName:' Ana ',lastName:' Maria ',email:' Ana.Silva+Aluno@Example.invalid ',role:'student' as const};
 const account={userId:a,role:'administrator' as const,status:'active' as const};
-const receipt=(w:RegistrationWrite,decision='accepted')=>({registration_id:w.registrationId,actor_user_id:w.actorUserId,email:w.email,email_key:registrationEmailKey(w.email),display_name:w.displayName,role:w.role,photo_requested:w.photoRequested,status:'pending_invitation',version:1,decision});
+const receipt=(w:RegistrationWrite,decision='accepted')=>({registration_id:w.registrationId,actor_user_id:w.actorUserId,email:w.email,email_key:registrationEmailKey(w.email),display_name:w.displayName,first_name:w.firstName,last_name:w.lastName,profile_id:decision==='accepted'?id:null,role:w.role,photo_requested:w.photoRequested,status:'pending_invitation',version:1,decision});
 function setup(overrides:Partial<RegistrationDependencies>={}){
  const writes:RegistrationWrite[]=[];
  const r=createAdminUserRegistration({deadlineMs:1000,currentAccount:{query:async()=>({kind:'current',account})},newRegistrationId:()=>id,inspectIdentity:async emailKey=>({kind:'absent',emailKey}),persist:async w=>{writes.push(w);return {kind:'committed',receipt:receipt(w)};},...overrides});return {r,writes};
 }
 for(const role of ['student','administrator'] as const)test(`authorized ${role} registration creates only pending intent`,async()=>{
  const {r,writes}=setup();const out=await r.register([],{...fields,role});
- assert.deepEqual(out,{kind:'accepted',registrationId:id,role,status:'pending_invitation',photoPersisted:false});
+ assert.deepEqual(out,{kind:'accepted',registrationId:id,profileId:id,role,status:'pending_invitation',photoPersisted:false});
  assert.equal(writes[0].displayName,'Ana Maria');assert.equal(writes[0].email,'Ana.Silva+Aluno@Example.invalid');assert.equal(writes[0].actorUserId,a);assert.ok(Object.isFrozen(writes[0]));
  assert.ok(!('authUserId' in writes[0]));assert.match(registrationMessages.accepted,/ainda não enviado/);
 });
@@ -84,7 +84,7 @@ test('static pending schema never grants admission, membership, account/Auth cre
 // Wire-protocol simulation only; never opens a PostgreSQL connection.
 import { createPostgresAdminUserRegistration, REGISTRATION_RUNTIME_ROLE } from '../server/cms/postgresAdminUserRegistration.ts';
 import type { PostgresSession, PostgresResult } from '../server/als/postgresRevocation.ts';
-const wireWrite:RegistrationWrite={registrationId:id,actorUserId:a,email:'New@Example.invalid',displayName:'Name',role:'administrator',photoRequested:false};
+const wireWrite:RegistrationWrite={registrationId:id,actorUserId:a,email:'New@Example.invalid',displayName:'Name',firstName:'Name',lastName:'',role:'administrator',photoRequested:false};
 function wire(fail?:{at:string;code?:string;state?:PostgresResult['transactionStatus']}) {
  const calls:string[]=[];let discarded=0;
  const session:PostgresSession={initialTransactionStatus:'idle',discard:()=>{discarded++;},query:async sql=>{
