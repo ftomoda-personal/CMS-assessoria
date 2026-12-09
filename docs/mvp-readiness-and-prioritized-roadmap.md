@@ -346,3 +346,23 @@ Classificações anteriores e quatro findings do cadastro preservados; ACCESS_LO
 Versão local nova não invalida link Auth anterior; reserva não equivale a autorização permanente nem desfaz efeitos externos. Reenvio/reconciliação só com evidência suficiente; nenhum envio, ativação ou integração operacional qualificados. 51 novos PASS e 107 relacionados PASS são evidências anteriores, sem repetição; SQL e duas specs NOT_EXECUTED. Classificações, pendências e bloqueios anteriores preservados.
 
 Proposta: oito novos arquivos mais somente as duas seções da orquestração neste roadmap; hunks R2 anteriores e docs/cms-local-database-validation.md continuam excluídos. Mensagem: `feat(accounts): implement contained invitation orchestration`. Próxima intervenção única: commit seletivo sob autorização expressa. Sem staging, commit, push, ambiente, consulta externa, remediação ou nova implementação.
+
+
+## Ativação e admissão — incremento contido em 09/12/2026
+
+`ACCOUNT_ACTIVATION_AND_ADMISSION = IMPLEMENTED_CONTAINED`. [Arquitetura, RN e evidências](account-activation-and-admission-contained.md): vínculo explícito intenção/conta pending, proveniência e conclusão inicial/senha por política exclusivamente sintética, ativação automática em fonte com membership por função, consumo único e recibo atômicos, sem reativar disabled ou aceitar prova de versão antiga. currentAccount/guards/modelo de contas existentes preservados; nenhuma autenticação/admissão paralela, endpoint ou binding.
+
+Migration incremental somente em fonte; exceção estreita de convite para pending canônica vinculada, com histórico de origem preservado. Auth cascade mantém tombstone do vínculo, sem apagar recibos. Nome/sobrenome separados e foto persistida seguem requisitos anteriores ao binding, explicitamente incompletos nos recibos; leitor administrativo/projeção única não implementados.
+
+62 novos testes PASS finais; 212 relacionados PASS na rodada conjunta anterior (273/273 com 61 novos, antes do cenário adicional). Typecheck/lint PASS, dois avisos históricos. Qualification SQL e quatro specs/cinco permutações preparadas, NOT_EXECUTED. RN-06 implementada em fonte com prova qualificada; nenhum convite concluído real, Auth/PostgreSQL dinâmico, ativação/admissão operacionais ou release declarados.
+
+Bloqueador operacional explícito: se Auth não permitir distinguir tentativa vigente e conclusão inicial com senha de reset/login/convite antigo, não habilitar ativação nem enfraquecer a evidência. Preservados todos os findings anteriores, equivalência de email, bearer temporal, legado unilateral e falta de atomicidade distribuída demonstrada. ACCESS_LOCAL_QUALIFICATION = BLOCKED, 21 cenários NOT_EXECUTED, ambiente integrado e L-02F suspensos. Sem serviços, acesso remoto, migration aplicada, grants, commit ou push. Próxima intervenção única recomendada: revisão técnica dirigida deste incremento contido antes de versionamento.
+
+
+## Revisão dirigida da ativação e admissão — 09/12/2026
+
+`ACCOUNT_ACTIVATION_AND_ADMISSION_REVIEW = READY_FOR_CONTAINED_COMMIT`. [Revisão estática/documental](account-activation-and-admission-contained.md#revisão-técnica-dirigida--09122026): nenhum finding crítico/alto ou bloqueador do versionamento contido sob contratos confiáveis explícitos. Cinco médios (prova operacional Auth, proveniência da autorização do link automático/bearer, hooks/cascatas/FORCE RLS, legado unilateral e dados/projeção) e dois baixos (locks amplos e manutenção da redefinição da função de convites) mantidos como gates/limitações.
+
+Recibo histórico não é autorização atual: replay revalida estado/função/membership/tentativa e não reativa disabled. Exceção de reenvio restrita à pending canônica; origem do vínculo preservada, prova nova exige tentativa vigente. Se Auth não permitir prova suficiente de tentativa/conclusão/senha, decidir mecanismo próprio revisado antes de binding, sem reduzir evidência a sessão/reset/email. 62 novos PASS e 212 relacionados são históricos; SQL e quatro specs/cinco permutações NOT_EXECUTED, sem testes repetidos.
+
+Proposta: dez novos arquivos mais somente as duas seções deste incremento no roadmap; hunks R2 anteriores e docs/cms-local-database-validation.md excluídos. Mensagem: `feat(accounts): implement contained account activation and admission`. Próxima intervenção única recomendada: commit seletivo sob autorização expressa. Sem staging, commit, push, remediação, ambiente ou consulta externa; classificações/bloqueios anteriores e suspensão L-02F preservados.
