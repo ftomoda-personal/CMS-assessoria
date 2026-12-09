@@ -388,3 +388,23 @@ RN-09 expressamente aprovada: foto opcional não impede convite elegível após 
 78 testes direcionados PASS (24 RN-09 +54 afetados), typecheck/lint PASS com dois avisos históricos. Os 206 relacionados anteriores não foram repetidos. Duas qualificações SQL e duas specs NOT_EXECUTED e inalteradas. Sem ambiente, acesso remoto, foto real, bucket/policy/grant ou integração operacional.
 
 Proposta: quinze caminhos (onze novos e quatro modificados), incluindo novo teste RN-09; somente as duas seções do perfil neste roadmap, preservando hunks R2 e demais alterações excluídas. Mensagem: `feat(accounts): implement contained user profile persistence`. Próxima intervenção única: commit seletivo sob autorização expressa. Sem staging/commit/push ou remediação adicional; ACCESS_LOCAL_QUALIFICATION BLOCKED, 21 cenários NOT_EXECUTED, preparação integrada e L-02F suspensas mantidos.
+
+
+## Leitor administrativo de usuários — incremento contido em 09/12/2026
+
+`ADMIN_USER_LIST_READER = IMPLEMENTED_CONTAINED`. [Arquitetura e evidências](admin-user-list-reader-contained.md): reader privado server-side com currentAccount, revalidação administrativa no snapshot e antes da entrega; projeção única por perfil/vínculo, supressão antes de busca/filtros/contadores/página, sem deduplicar por email. Inconsistências/tombstones/email ausente bloqueiam a resposta inteira, sem converter desconhecido em Inativo.
+
+Busca preserva NFD/acentos/case pt-BR e substrings literais; gate UTF8/ICU pt-BR existente, sem extensão/instalação ou fallback. Contadores dependem da busca e precedem filtro/página. Dez registros, IDs estáveis em ordem C, clamp e reducer existente para reset de busca/filtro. Projeção de foto omite Storage keys/URLs e não presume disponibilidade; RN-09 preservada. Nenhuma UI, ação ou binding alterado.
+
+164 testes relacionados PASS (81 novos +83 regressões), rodada final nova 81/81; typecheck/lint PASS com dois avisos históricos. Qualification SQL e uma spec de snapshot/revogação preparadas, NOT_EXECUTED. Permanecem gates de Unicode/ICU, owner/Auth/RLS, integridade histórica, performance, temporalidade/ALS e Storage. Nenhuma qualificação dinâmica, estabilidade entre requisições, acesso operacional ou release declarados.
+
+Checkpoint do push anterior encerrado após confirmação humana de ausência de deployment; autorizações históricas não reutilizáveis. RN-01 a RN-09 e classificações/findings anteriores preservados; ACCESS_LOCAL_QUALIFICATION BLOCKED, 21 cenários NOT_EXECUTED, preparação integrada e L-02F suspensas. Sem ambiente, acesso remoto, grants, migrations aplicadas, commit ou push. Próxima intervenção única recomendada: revisão técnica dirigida do reader contido antes de versionamento.
+
+
+## Revisão técnica dirigida do leitor administrativo de usuários — 09/12/2026
+
+`ADMIN_USER_LIST_READER_REVIEW = READY_FOR_CONTAINED_COMMIT`. [Resultados A a I e proposta seletiva](admin-user-list-reader-contained.md#revisão-técnica-dirigida--09122026). Sem finding crítico/alto ou bloqueador de versionamento contido identificado; seis médios preservados como gates/limitações de Unicode/ICU, owner/Auth/RLS, históricos/writers legados, escala, temporalidade/ALS e Storage. Dois baixos registrados: mapper da apresentação requer preservação futura de metadados para evitar dupla paginação; qualificações preparadas têm assertions nullable e alcance concorrente limitado a um interleaving RR. Não houve remediação.
+
+Último currentAccount revalida sessão e autorização persistente por callback, separadamente do snapshot da página; não garante revogação instantânea. Sobrenome ausente/foto opcional e convites pendentes/falhos não bloqueiam por si; tombstones e falta de perfil por writer legado causam recusa global, sem omissão ou status inventado. Ordem C por ID é decisão técnica nova, com contas antes de intenções; aceite da composição UX e tratamento de históricos não representáveis permanecem pendentes antes de operação.
+
+Evidências anteriores reutilizadas: 164 PASS (81 novos +83 relacionados), zero falhas/skips, typecheck/lint PASS com dois avisos históricos; sem reexecução. SQL e uma spec NOT_EXECUTED. Proposta: oito caminhos, incluindo sete novos e somente as seções deste leitor no roadmap, preservando R2 e demais alterações excluídas. Mensagem: `feat(accounts): implement contained administrative user list reader`. Próxima intervenção única: commit local seletivo mediante autorização expressa. Sem staging/commit/push, acesso remoto, serviços ou alteração funcional. RN-01 a RN-09 e findings anteriores preservados; ACCESS_LOCAL_QUALIFICATION BLOCKED, 21 cenários NOT_EXECUTED, ambiente integrado e L-02F suspensos; F07 não iniciado.
