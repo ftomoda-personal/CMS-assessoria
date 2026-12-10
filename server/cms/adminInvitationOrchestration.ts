@@ -25,6 +25,7 @@ export interface InvitationReceipt {
 }
 export type InvitationPersistenceResult = {readonly kind: 'committed'; readonly receipt: unknown}
   | {readonly kind: 'rejected'; readonly rollback: 'confirmed'; readonly reason: 'unauthorized' | 'conflict' | 'not-found' | 'unavailable'}
+  | {readonly kind:'terminal-refusal';readonly rollback:'confirmed';readonly currentTransactionEffect:'none'}
   | {readonly kind: 'uncertain'};
 
 // One-shot gateway handoff follows the existing contained student mechanism.
@@ -60,7 +61,8 @@ export interface InvitationDependencies {
    */
   readonly evidence: (purpose: 'external' | 'resolve' | 'expire', attempt: InvitationAttempt, raw: unknown, signal: AbortSignal) => Promise<unknown>;
 }
-export type InvitationResult = Readonly<{kind: 'confirmed' | 'failed' | 'partial' | 'uncertain' | 'expired' | 'blocked' | 'reconciliation-required'; attemptId: string}>
+export type InvitationExternalEffect = 'confirmed-effect'|'partial-effect'|'indeterminate'|'proven-no-effect';
+export type InvitationResult = Readonly<{kind: 'confirmed' | 'failed' | 'partial' | 'uncertain' | 'expired' | 'blocked' | 'reconciliation-required'; attemptId: string; externalEffect?:InvitationExternalEffect; evidenceConflict?:true}>
   | Readonly<{kind: 'invalid-data' | 'unauthorized' | 'conflict' | 'not-found' | 'unavailable' | 'auth-reconciliation-required'}>;
 const object = (x: unknown): Record<string, unknown> | null => x !== null && typeof x === 'object' && !Array.isArray(x) ? x as Record<string, unknown> : null;
 export const invitationUuid = (x: unknown): x is string => typeof x === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x) && x !== '00000000-0000-0000-0000-000000000000';
@@ -103,6 +105,14 @@ function outcomeFromEvidence(value: unknown, attempt: InvitationAttempt): Invita
     || (attempt.authUserId !== null && o.authUserId !== attempt.authUserId)) return null;
   return Object.freeze({kind: o.kind, authUserId: o.authUserId}) as InvitationOutcome;
 }
+/** Knowledge of an earlier effect survives an inconclusive observation or SQL
+ * refusal. Partial means a known effect, never proof of complete processing. */
+function effectKnowledge(previous:InvitationAttempt|null, observation:InvitationOutcome|null=null):{externalEffect:InvitationExternalEffect;evidenceConflict?:true} {
+ const before:InvitationExternalEffect=previous?.state==='partial'?'partial-effect':previous&&['confirmed','expired'].includes(previous.state)?'confirmed-effect':previous?.state==='failed'?'proven-no-effect':'indeterminate';
+ const after:InvitationExternalEffect=observation?.kind==='partial'?'partial-effect':observation&&['confirmed','expired'].includes(observation.kind)?'confirmed-effect':observation?.kind==='failed'?'proven-no-effect':'indeterminate';
+ if((before==='partial-effect'||before==='confirmed-effect')&&after==='proven-no-effect')return {externalEffect:before,evidenceConflict:true};
+ return {externalEffect:before==='confirmed-effect'||after==='confirmed-effect'?'confirmed-effect':before==='partial-effect'||after==='partial-effect'?'partial-effect':after==='proven-no-effect'?'proven-no-effect':before};
+}
 function sameBindingAndRegistration(receipt: InvitationReceipt, registration: InvitationRegistration, attempt: InvitationAttempt) {
   return Object.entries(registration).every(([k,v]) => (receipt.registration as unknown as Record<string, unknown>)[k] === v)
     && receipt.current !== null && Object.entries(invitationBinding(attempt)).every(([k,v]) => (receipt.current as unknown as Record<string, unknown>)[k] === v);
@@ -119,9 +129,9 @@ export function createAdminInvitationOrchestration(deps?: InvitationDependencies
       || !['invite','resend','reconcile','expire'].includes(i.command as string)) return {kind:'invalid-data'};
     const registrationId = i.registrationId, command = i.command;
     if (!deps || signal?.aborted || !Number.isSafeInteger(deps.deadlineMs) || deps.deadlineMs < 1 || deps.deadlineMs > 2_147_483_647) return {kind:'unavailable'};
-    const c = new AbortController(); let timer: ReturnType<typeof setTimeout> | undefined; let attemptId = ''; let mutationSent = false;
+    const c = new AbortController(); let timer: ReturnType<typeof setTimeout> | undefined; let attemptId = ''; let mutationSent = false; let knowledge:ReturnType<typeof effectKnowledge>={externalEffect:'indeterminate'};
     const started = performance.now(), cancel = () => c.abort();
-    const stop = (): InvitationResult => mutationSent ? {kind:'uncertain',attemptId} : {kind:'unavailable'};
+    const stop = (): InvitationResult => mutationSent ? {kind:'uncertain',attemptId,...knowledge} : attemptId && knowledge.externalEffect!=='indeterminate'?{kind:'reconciliation-required',attemptId,...knowledge}:{kind:'unavailable'};
     const current = () => {if (c.signal.aborted || performance.now()-started >= deps.deadlineMs) throw Error('Stopped');};
     signal?.addEventListener('abort', cancel, {once:true});
     try {
@@ -133,21 +143,23 @@ export function createAdminInvitationOrchestration(deps?: InvitationDependencies
         if (!actor || actor.role !== 'administrator') return {kind:'unauthorized'};
         const inspect: InvitationWrite = Object.freeze({action:'inspect',registrationId,actorUserId:actor.userId});
         const read = await deps.persist(inspect,c.signal); current();
+        if (read.kind === 'terminal-refusal') return {kind:'conflict'};
         if (read.kind === 'rejected') return {kind:read.reason};
         if (read.kind !== 'committed') return {kind:'unavailable'};
         const snapshot = parseInvitationReceipt(read.receipt,inspect); if (!snapshot) return {kind:'unavailable'};
         const previous = snapshot.current;
         if (command === 'reconcile' || command === 'expire') {
           if (!previous) return {kind:'not-found'};
-          attemptId = previous.attemptId;
+          attemptId = previous.attemptId; knowledge=effectKnowledge(previous);
           if (command === 'expire' ? previous.state !== 'confirmed' : !['processing','uncertain','partial'].includes(previous.state)) return {kind:'conflict'};
-          const observation = outcomeFromEvidence(await deps.evidence(command === 'expire' ? 'expire' : 'resolve',previous,null,c.signal),previous); current();
-          if (!observation || previous.state === 'partial' && observation.kind === 'failed' || (command === 'expire' ? observation.kind !== 'expired' : !['confirmed','failed','blocked'].includes(observation.kind))) return {kind:'reconciliation-required',attemptId};
+          const observation = outcomeFromEvidence(await deps.evidence(command === 'expire' ? 'expire' : 'resolve',previous,null,c.signal),previous); knowledge=effectKnowledge(previous,observation); current();
+          if (!observation || previous.state === 'partial' && observation.kind === 'failed' || (command === 'expire' ? observation.kind !== 'expired' : !['confirmed','failed','blocked'].includes(observation.kind))) return {kind:'reconciliation-required',attemptId,...knowledge};
           const write: InvitationWrite = Object.freeze({action:command === 'expire' ? 'expire' : 'resolve',registrationId,actorUserId:actor.userId,attemptId,version:previous.version,observation});
           mutationSent=true; const saved = await deps.persist(write,c.signal); current();
+          if(saved.kind==='terminal-refusal')return {kind:'reconciliation-required',attemptId,...knowledge};
           const receipt = saved.kind === 'committed' ? parseInvitationReceipt(saved.receipt,write) : null;
           if (!receipt || !sameBindingAndRegistration(receipt,snapshot.registration,previous)) return stop();
-          return {kind:observation.kind,attemptId};
+          return {kind:observation.kind,attemptId,...knowledge};
         }
         if (command === 'invite' ? previous !== null : !previous || !['failed','expired'].includes(previous.state)) return previous ? {kind:'reconciliation-required',attemptId:previous.attemptId} : {kind:'conflict'};
         const owned = previous?.authUserId ?? null;
@@ -158,6 +170,7 @@ export function createAdminInvitationOrchestration(deps?: InvitationDependencies
         attemptId=deps.newAttemptId(); if (!invitationUuid(attemptId)) return {kind:'unavailable'};
         const reserve: InvitationWrite = Object.freeze({action:'reserve',registrationId,actorUserId:actor.userId,attemptId,previousAttemptId:previous?.attemptId ?? null});
         mutationSent=true; const reserved = await deps.persist(reserve,c.signal); current();
+        if (reserved.kind === 'terminal-refusal') return {kind:'conflict'};
         if (reserved.kind === 'rejected') return {kind:reserved.reason};
         if (reserved.kind !== 'committed') return stop();
         const acknowledged=parseInvitationReceipt(reserved.receipt,reserve), active=acknowledged?.current;
@@ -171,13 +184,16 @@ export function createAdminInvitationOrchestration(deps?: InvitationDependencies
           const raw=await deps.external.execute(dispatch,c.signal); current();
           if (dispatches.has(dispatch)) throw Error('Gateway did not consume dispatch');
           observation=outcomeFromEvidence(await deps.evidence('external',active,raw,c.signal),active) ?? observation;
+          knowledge=effectKnowledge(active,observation);
           if (observation.kind === 'expired') observation={kind:'uncertain',authUserId:owned};
         } catch {current();} finally {dispatches.delete(dispatch);}
+        knowledge=effectKnowledge(active,observation);
         const write: InvitationWrite=Object.freeze({action:'record',registrationId,actorUserId:actor.userId,attemptId,version:active.version,observation});
         const saved=await deps.persist(write,c.signal); current();
-        const receipt = saved.kind === 'committed' ? parseInvitationReceipt(saved.receipt,write) : null;
+        if(saved.kind==='terminal-refusal')return {kind:'reconciliation-required',attemptId,...knowledge};
+          const receipt = saved.kind === 'committed' ? parseInvitationReceipt(saved.receipt,write) : null;
         if (!receipt || !sameBindingAndRegistration(receipt,snapshot.registration,active)) return stop();
-        return {kind:observation.kind,attemptId};
+        return {kind:observation.kind,attemptId,...knowledge};
       };
       return await Promise.race([work(),timeout]);
     } catch {return stop();} finally {clearTimeout(timer);signal?.removeEventListener('abort',cancel);c.abort();}

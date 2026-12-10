@@ -26,7 +26,8 @@ export interface ProfileReceipt {
 }
 export type ProfilePersistenceResult={readonly kind:'committed';readonly receipt:unknown}
  | {readonly kind:'rejected';readonly rollback:'confirmed';readonly reason:'unauthorized'|'conflict'|'not-found'|'unavailable'}
- | {readonly kind:'uncertain'};
+ | {readonly kind:'terminal-refusal';readonly rollback:'confirmed';readonly currentTransactionEffect:'none'}
+  | {readonly kind:'uncertain'};
 /** Private Storage-compatible boundary. No client, bucket, policies or credentials.
  * put is create-only for this exact server-owned key (no overwrite/upsert/retry).
  * stored must confirm actual ownership AND bytes/metadata at that key. Existence,
@@ -124,14 +125,14 @@ export function createUserProfilePersistence(deps?:ProfileDependencies) {
     const auth=await deps.currentAccount.query(headers,c.signal);current();if(auth.kind!=='current')return {kind:auth.kind==='unavailable'?'unavailable':'unauthorized'};
     const actor=parseCurrentAccount({account:auth.account},auth.account?.userId);if(!actor||actor.role!=='administrator')return {kind:'unauthorized'};
     const read:ProfileWrite=Object.freeze({action:'inspect',profileId,actorUserId:actor.userId});const raw=await deps.persist(read,c.signal);current();
-    if(raw.kind==='rejected')return {kind:raw.reason};if(raw.kind!=='committed')return {kind:'unavailable'};
+    if(raw.kind==='terminal-refusal')return {kind:'conflict'};if(raw.kind==='rejected')return {kind:raw.reason};if(raw.kind!=='committed')return {kind:'unavailable'};
     const snapshot=parseProfileReceipt(raw.receipt,read);if(!snapshot)return {kind:'unavailable'};
     if(!file)return snapshot.profile.photoState==='none'?{kind:'absent'}:{kind:'reconciliation-required',operationId:snapshot.operation?.binding.operationId??'',preserveInput:true};
     if(snapshot.profile.photoState==='confirmed')return {kind:'conflict'};
     operationId=deps.newOperationId();if(!invitationUuid(operationId))return {kind:'unavailable'};
     const b:PhotoBinding=Object.freeze({operationId,profileId,expectedVersion:snapshot.profile.version,objectKey:photoObjectKey(profileId,operationId,validated!.mediaType),mediaType:validated!.mediaType,size:validated!.size,sha256:validated!.sha256});
     const reserve:ProfileWrite=Object.freeze({action:'reserve',profileId,actorUserId:actor.userId,binding:b});sent=true;
-    const reserved=await deps.persist(reserve,c.signal);current();if(reserved.kind==='rejected')return {kind:reserved.reason};
+    const reserved=await deps.persist(reserve,c.signal);current();if(reserved.kind==='terminal-refusal')return {kind:'conflict'};if(reserved.kind==='rejected')return {kind:reserved.reason};
     if(reserved.kind!=='committed'||!parseProfileReceipt(reserved.receipt,reserve))return stop();
     let outcome:'stored'|'failed'|'uncertain'='uncertain';
     try {const response=obj(await deps.storage.put(b,validated!.bytes,c.signal));current();const echoed=binding(response?.binding);
@@ -140,7 +141,7 @@ export function createUserProfilePersistence(deps?:ProfileDependencies) {
      }
     }catch{current();}
     const finish:ProfileWrite=Object.freeze({action:'finish',profileId,actorUserId:actor.userId,binding:b,outcome});
-    const saved=await deps.persist(finish,c.signal);current();if(saved.kind!=='committed')return stop();
+    const saved=await deps.persist(finish,c.signal);current();if(saved.kind==='terminal-refusal')return {kind:stored?'stored-unassociated':outcome==='failed'?'reconciliation-required':'uncertain',operationId,preserveInput:true};if(saved.kind!=='committed')return stop();
     const confirmed=parseProfileReceipt(saved.receipt,finish);if(!confirmed)return stop();
     if(outcome==='stored'&&confirmed.profile.photo)return {kind:'confirmed',photo:confirmed.profile.photo};
     return {kind:outcome==='failed'?'failed':'uncertain',operationId,preserveInput:true};

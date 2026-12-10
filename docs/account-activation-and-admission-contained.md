@@ -268,3 +268,10 @@ Dependências diretas de import presentes no HEAD ou no lote; foundation/I-01/ca
 Estado confirmado: branch staging/current-account, HEAD e8b429be328478fdf298bfce5b6211d410b0bdf5, índice vazio e 254 não rastreados, incluindo 244 anteriores. Somente este documento e o roadmap receberam acréscimos de revisão; fontes/migrations/testes e alterações documentais alheias preservados. Sem consulta remota; ahead/behind continua informação histórica. ACCESS_LOCAL_QUALIFICATION BLOCKED, 21 cenários integrados NOT_EXECUTED, preparação integrada suspensa, L-02F suspensa e demais classificações/findings permanecem.
 
 **Próxima intervenção única recomendada:** commit seletivo dos onze caminhos/hunks revisados, somente após autorização expressa. Não iniciar remediação, integração ou nova implementação.
+
+
+## Dependência após Incremento 02 — 10/12/2026
+
+A cadeia nova [separa conta/ciclo e sujeito Auth](auth-identity-provenance-and-invitation-attempts-contained.md), mantendo as referências históricas deste documento. Após aplicar a migration I-02, a progressão link/activate do coordenador antigo fica explicitamente desabilitada; a vinculação nova somente cria vínculo por ciclo e preserva pending/sem membership. Nenhum fallback antigo pode contornar desafio/proveniência/consumo.
+
+A verificação do desafio grava evidência, sem consumo ou ativação antecipados. O consumo positivo exige a futura transação de conta/membership/recibo e prova qualificada do Incremento 03, ainda não implementada. Não há segunda aprovação administrativa para a futura ativação automática válida RN-06; também não foi criada autoridade delegada implícita de callback. RN-14 ADMISSION_BLOCKED, RN-13 BLOCKED, Auth/SQL NOT_EXECUTED e contenções preservadas. Apêndice necessário para distinguir a implementação histórica acima da habilitação na cadeia evoluída.

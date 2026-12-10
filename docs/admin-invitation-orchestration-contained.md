@@ -220,3 +220,10 @@ Dependências diretas de import confirmadas no HEAD ou neste lote. Foundation/I-
 Classificações, quatro findings do cadastro, requisitos de nome/sobrenome e foto, pendências administrativas/bearer/Auth/PostgreSQL, 21 cenários integrados NOT_EXECUTED, ACCESS_LOCAL_QUALIFICATION BLOCKED, preparação integrada e L-02F suspensas permanecem. HEAD remoto continua apenas histórico, sem consulta. Baseline local confirmado: branch staging/current-account, HEAD f7a49be4d154736d96ac82ac2efcbc165f48a9fa, índice vazio, 252 não rastreados (244 anteriores e oito do incremento). Somente este documento e o roadmap receberam acréscimos de revisão; código/migrations/testes e alterações alheias preservados.
 
 **Próxima intervenção única recomendada:** commit seletivo dos nove caminhos/hunks, após autorização expressa, preservando os findings e todos os gates de exposição. Nenhuma remediação ou nova implementação iniciada.
+
+
+## Evolução contida no Incremento 02 — 10/12/2026
+
+[Proveniência/desafio por ciclo e tratamento L02](auth-identity-provenance-and-invitation-attempts-contained.md). A migration incremental I-02 preserva tentativas anteriores, acrescenta supersessão CMS sem falsear expiração externa e desabilita a progressão do coordenador antigo; inspect histórico não é convite elegível. O novo fluxo tem evidência synthetic-only, desafio, actor/versão atuais e recibos correspondentes. Não há envio real ou fallback para convite antigo sem desafio.
+
+L02=REMEDIATED_IN_SOURCE: 22024 durante o statement coordenador, em sessão própria e com rollback reconhecido, descreve somente recusa da transação corrente. Antes de dispatch não há novo envio; após efeito externo a resposta exige reconciliação e preserva efeito conhecido/indeterminado e ID permitido. 22024 em COMMIT ou rollback incerto não vira no-effect. Sem retry/resend automático; qualificação SQL/Auth pendente. Este apêndice atualiza a compatibilidade do contrato anterior sem reescrever seu histórico ou afirmar execução operacional.

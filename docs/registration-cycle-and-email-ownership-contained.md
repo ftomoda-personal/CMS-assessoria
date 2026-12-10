@@ -306,3 +306,10 @@ READY_FOR_CONTAINED_COMMIT significa ausência de defeito material impeditivo id
 Alterações desta revisão exclusivamente em apêndices de revisão deste documento e do roadmap, mais esclarecimento arquitetural no documento Auth. Nenhuma fonte, migration, teste ou qualificação modificada. RN-01..15 e DA-01..04 preservadas; RN-13 BLOCKED, RN-14 ADMISSION_BLOCKED, lifecycle PARTIAL, L02/L03 e findings independentes mantidos; ACCESS_LOCAL_QUALIFICATION BLOCKED, 21 integrados e SQL/specs NOT_EXECUTED, ambiente integrado/L-02F suspensos. Sem teste, SQL, serviço, remoto, staging, commit, push ou liberação operacional.
 
 Próxima intervenção única recomendada: **commit local seletivo do Incremento 01**, mediante autorização expressa do lote (incluindo decisão sobre o documento arquitetural anterior), mantendo Q01 como gate da futura qualificação. Nenhum incremento seguinte ou preparação ambiental iniciados.
+
+
+## Continuidade no Incremento 02 — 10/12/2026
+
+A limitação estrutural da revisão acima foi tratada em fonte no [Incremento 02](auth-identity-provenance-and-invitation-attempts-contained.md): slot de conta por cycle_id e vínculos Auth históricos/vigente separados preservam a PK/FK/uniques legadas e a linha terminal. user_profiles.account_user_id permanece referência de compatibilidade/história legada, não seleciona a nova conta por sujeito. CurrentAccount passa a usar o vínculo vigente; projeções e writers incompatíveis são bloqueados em vez de escolher o cadastro histórico.
+
+O registro original deste documento permanece histórico da revisão I-01. Não se declara I01-Q01 remediado: novos artefatos I-02 não qualificam o backfill anterior. RN-13 BLOCKED, RN-14 ADMISSION_BLOCKED, I-03/04 não iniciados e SQL/qualificações NOT_EXECUTED. Este apêndice é necessário para evitar interpretar a limitação anterior como modelo final inalterado após I-02.

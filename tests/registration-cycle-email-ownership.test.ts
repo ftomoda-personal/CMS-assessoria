@@ -88,5 +88,5 @@ test('prepared source protects identity and all CMS source commits, retires unqu
  assert.doesNotMatch(s, /on conflict\(email_key\)/);
 });
 test('CurrentAccount provisioning has a hard cycle prerequisite and no old-reader fallback', () => {
- for (const f of ['provision-current-account.sql', 'provision-administrative-reader.sql']) assert.match(readFileSync('server/cms/sql/' + f, 'utf8'), /where cms_private.account_cycle_is_consistent\(p_actor\)/);
+ for (const f of ['provision-current-account.sql', 'provision-administrative-reader.sql']) assert.match(readFileSync('server/cms/sql/' + f, 'utf8'), /select cms_private.read_cycle_account_authority\(p_actor\)/);
 });

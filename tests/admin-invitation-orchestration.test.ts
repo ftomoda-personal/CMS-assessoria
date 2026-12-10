@@ -194,3 +194,62 @@ test('known partial effect cannot become a no-effect failure even without a know
  const result=await runner(m,{evidence:async(_p,a)=>({binding:invitationBinding(a),outcome:{kind:'failed',authUserId:null}})}).execute([],{...input,command:'reconcile'});
  assert.equal(result.kind,'reconciliation-required');assert.equal(m.get()?.state,'partial');assert.equal(m.dispatches(),1);
 });
+
+for(const action of ['inspect','reserve','record','resolve','expire'] as const)test(`L02 22024 during ${action} is scoped to acknowledged transaction refusal`,async()=>{
+ const x=wire({at:'SELECT cms_private.coordinate_admin_invitation',code:'22024'});
+ const r=await createPostgresAdminInvitationPersistence({connector:{connect:async()=>x.session},statementTimeoutMs:100}).persist({...wireWrite,action},new AbortController().signal);
+ assert.deepEqual(r,{kind:'terminal-refusal',rollback:'confirmed',currentTransactionEffect:'none'});assert.equal(x.calls.at(-1),'ROLLBACK');
+});
+test('L02 unexpected 22024 during COMMIT is indeterminate, not no-effect proof',async()=>{const x=wire({at:'COMMIT',code:'22024'});assert.equal((await createPostgresAdminInvitationPersistence({connector:{connect:async()=>x.session},statementTimeoutMs:100}).persist(wireWrite,new AbortController().signal)).kind,'uncertain');});
+test('L02 invitation inherited session is never rolled back',async()=>{const x=wire();const session={...x.session,initialTransactionStatus:'transaction' as const};assert.equal((await createPostgresAdminInvitationPersistence({connector:{connect:async()=>session},statementTimeoutMs:100}).persist(wireWrite,new AbortController().signal)).kind,'uncertain');assert.deepEqual(x.calls,[]);});
+for(const stage of ['inspect','reserve'] as const)test(`L02 terminal refusal before ${stage} never dispatches`,async()=>{const m=model(),persist=m.deps.persist;assert.equal((await runner(m,{persist:async(w,s)=>w.action===stage?{kind:'terminal-refusal',rollback:'confirmed',currentTransactionEffect:'none'}:persist(w,s)}).execute([],input)).kind,'conflict');assert.equal(m.dispatches(),0);});
+for(const outcome of ['confirmed','partial','uncertain','failed'] as const)test(`L02 terminal record refusal preserves external ${outcome}`,async()=>{
+ const m=model(),persist=m.deps.persist;const r=await runner(m,{persist:async(w,s)=>w.action==='record'?{kind:'terminal-refusal',rollback:'confirmed',currentTransactionEffect:'none'}:persist(w,s),evidence:async(_p,a)=>({binding:invitationBinding(a),outcome:{kind:outcome,authUserId:['confirmed','partial'].includes(outcome)?uid:null}})}).execute([],input);
+ assert.equal(r.kind,'reconciliation-required');assert.ok('externalEffect'in r&&r.externalEffect===(outcome==='confirmed'?'confirmed-effect':outcome==='partial'?'partial-effect':outcome==='failed'?'proven-no-effect':'indeterminate'));assert.equal(m.dispatches(),1);assert.equal(m.get()?.state,'processing');
+});
+test('L02 failed rollback after terminal refusal is never classified as known rejection',async()=>{const x=wire({at:'SELECT cms_private.coordinate_admin_invitation',code:'22024'});const original=x.session.query;const session:PostgresSession={...x.session,query:async(sql,p,s)=>{if(sql==='ROLLBACK')throw Error('lost rollback');return original(sql,p,s);}};assert.equal((await createPostgresAdminInvitationPersistence({connector:{connect:async()=>session},statementTimeoutMs:100}).persist(wireWrite,new AbortController().signal)).kind,'uncertain');});
+
+// I02-M2 reproduction: no SQL, gateway or real identity.
+for(const refusal of ['terminal-refusal','uncertain'] as const)test(`I02-M2 partial NULL survives blocked NULL and ${refusal}`,async()=>{
+ const m=model();m.set({registrationId:regId,email:registration.email,intendedRole:registration.intendedRole,actorUserId:actor,attemptId:id(40),version:1,state:'partial',authUserId:null});
+ const p=m.deps.persist;
+ const r=await runner(m,{evidence:async(_p,a)=>({binding:invitationBinding(a),outcome:{kind:'blocked',authUserId:null}}),persist:async(w,s)=>w.action==='resolve'?refusal==='terminal-refusal'?{kind:refusal,rollback:'confirmed',currentTransactionEffect:'none'}:{kind:refusal}:p(w,s)}).execute([],{...input,command:'reconcile'});
+ assert.ok('externalEffect'in r);assert.equal(r.externalEffect,'partial-effect');assert.ok('attemptId'in r&&r.attemptId===id(40));assert.equal(m.get()?.state,'partial');assert.equal(m.dispatches(),0);
+});
+test('I02-M2 contradictory no-effect cannot erase partial knowledge',async()=>{
+ const m=model();m.set({registrationId:regId,email:registration.email,intendedRole:registration.intendedRole,actorUserId:actor,attemptId:id(41),version:1,state:'partial',authUserId:null});
+ const r=await runner(m,{evidence:async(_p,a)=>({binding:invitationBinding(a),outcome:{kind:'failed',authUserId:null}})}).execute([],{...input,command:'reconcile'});
+ assert.equal(r.kind,'reconciliation-required');assert.ok('externalEffect'in r&&r.externalEffect==='partial-effect');assert.ok('evidenceConflict'in r&&r.evidenceConflict===true);assert.equal(m.writes.length,1);assert.equal(m.dispatches(),0);
+});
+
+test('I02-M2 confirmed effect survives terminal refusal while expiring',async()=>{
+ const m=model();m.set({registrationId:regId,email:registration.email,intendedRole:registration.intendedRole,actorUserId:actor,attemptId:id(42),version:1,state:'confirmed',authUserId:uid});
+ const p=m.deps.persist;const r=await runner(m,{persist:async(w,s)=>w.action==='expire'?{kind:'terminal-refusal',rollback:'confirmed',currentTransactionEffect:'none'}:p(w,s)}).execute([],{...input,command:'expire'});
+ assert.ok('externalEffect'in r&&r.externalEffect==='confirmed-effect');assert.ok('attemptId'in r&&r.attemptId===id(42));assert.equal(m.get()?.state,'confirmed');assert.equal(m.dispatches(),0);
+});
+for(const state of ['partial','uncertain'] as const)test(`I02-M2 absent observation preserves ${state} knowledge`,async()=>{
+ const m=model();m.set({registrationId:regId,email:registration.email,intendedRole:registration.intendedRole,actorUserId:actor,attemptId:id(43),version:1,state,authUserId:null});
+ const r=await runner(m,{evidence:async()=>null}).execute([],{...input,command:'reconcile'});
+ assert.equal(r.kind,'reconciliation-required');assert.ok('externalEffect'in r&&r.externalEffect===(state==='partial'?'partial-effect':'indeterminate'));assert.equal(m.writes.length,1);assert.equal(m.dispatches(),0);
+});
+test('I02-M2 proven no-effect resolves uncertainty without implying missing evidence',async()=>{
+ const m=model();m.set({registrationId:regId,email:registration.email,intendedRole:registration.intendedRole,actorUserId:actor,attemptId:id(44),version:1,state:'uncertain',authUserId:null});
+ const r=await runner(m,{evidence:async(_p,a)=>({binding:invitationBinding(a),outcome:{kind:'failed',authUserId:null}})}).execute([],{...input,command:'reconcile'});
+ assert.equal(r.kind,'failed');assert.ok('externalEffect'in r&&r.externalEffect==='proven-no-effect');assert.equal(m.get()?.state,'failed');assert.equal(m.dispatches(),0);
+});
+test('I02-M2 fresh qualified confirmation can refine partial while preserving identity',async()=>{
+ const m=model();m.set({registrationId:regId,email:registration.email,intendedRole:registration.intendedRole,actorUserId:actor,attemptId:id(45),version:1,state:'partial',authUserId:uid});
+ const r=await runner(m).execute([],{...input,command:'reconcile'});
+ assert.equal(r.kind,'confirmed');assert.ok('externalEffect'in r&&r.externalEffect==='confirmed-effect');assert.equal(m.get()?.authUserId,uid);assert.equal(m.dispatches(),0);
+});
+test('I02-M2 unavailable observation retains known partial and correlation',async()=>{
+ const m=model();m.set({registrationId:regId,email:registration.email,intendedRole:registration.intendedRole,actorUserId:actor,attemptId:id(46),version:1,state:'partial',authUserId:null});
+ const r=await runner(m,{evidence:async()=>{throw Error('synthetic unavailable');}}).execute([],{...input,command:'reconcile'});
+ assert.equal(r.kind,'reconciliation-required');assert.ok('externalEffect'in r&&r.externalEffect==='partial-effect');assert.ok('attemptId'in r&&r.attemptId===id(46));assert.equal(m.writes.length,1);
+});
+
+test('I02-M2 unknown prior effect stays unknown after inconclusive blocked and refusal',async()=>{
+ const m=model();m.set({registrationId:regId,email:registration.email,intendedRole:registration.intendedRole,actorUserId:actor,attemptId:id(47),version:1,state:'uncertain',authUserId:null});const p=m.deps.persist;
+ const r=await runner(m,{evidence:async(_p,a)=>({binding:invitationBinding(a),outcome:{kind:'blocked',authUserId:null}}),persist:async(w,s)=>w.action==='resolve'?{kind:'terminal-refusal',rollback:'confirmed',currentTransactionEffect:'none'}:p(w,s)}).execute([],{...input,command:'reconcile'});
+ assert.equal(r.kind,'reconciliation-required');assert.ok('externalEffect'in r&&r.externalEffect==='indeterminate');assert.equal(m.get()?.state,'uncertain');assert.equal(m.dispatches(),0);
+});

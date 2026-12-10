@@ -60,16 +60,7 @@ $gate$;
 -- projection only. No BYPASSRLS grant, owner credential or API privilege is added.
 create function cms_private.read_administrative_account(p_actor uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select pg_catalog.jsonb_build_object(
-    'kind', 'read',
-    'membership', case when m.user_id is null then null else
-      pg_catalog.jsonb_build_object('user_id', m.user_id) end,
-    'account', case when a.user_id is null then null else
-      pg_catalog.jsonb_build_object('user_id', a.user_id, 'role', a.role, 'status', a.status) end)
-  from (select p_actor as actor_id) as input
-  left join public.cms_admins as m on m.user_id=input.actor_id
-  left join public.accounts as a on a.user_id=input.actor_id
-  where cms_private.account_cycle_is_consistent(p_actor);
+  select cms_private.read_cycle_account_authority(p_actor);
 $$;
 -- Same transaction: no committed default-EXECUTE exposure window.
 revoke all on function cms_private.read_administrative_account(uuid)
