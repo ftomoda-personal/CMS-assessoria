@@ -1,3 +1,4 @@
+import { classifyCycleEmailSnapshot } from './registrationCycle.ts';
 import type { HeaderFields } from '../als/bearer.ts';
 import type { createCurrentAccountService } from './currentAccount.ts';
 import { parseCurrentAccount } from '../../src/features/accounts/currentAccount.ts';
@@ -26,7 +27,7 @@ export function validLifecycleWriteContext(w:LifecycleWrite):boolean {
 }
 export function parseLifecycleProof(value:unknown,w:LifecycleWrite):LifecycleProof|null {
  const r=obj(value);if(!r||r.actorUserId!==w.actorUserId)return null;
- if(w.action==='assess-email')return exact(r,'actorUserId,kind,reason,reuse,state')&&r.kind==='email-assessment'&&['nonterminal','terminal','auth-unreconciled','inconsistent','unreserved'].includes(r.state as string)&&r.reuse==='blocked'&&r.reason==='identity-and-cycle-contract-not-qualified'?{kind:r.kind,state:r.state as Extract<LifecycleProof,{kind:'email-assessment'}>['state'],reuse:r.reuse,reason:r.reason}:null;
+ if(w.action==='assess-email')return exact(r,'actorUserId,assessment,kind,reason,reuse,state')&&classifyCycleEmailSnapshot(r.assessment,w.emailKey)===r.state&&r.kind==='email-assessment'&&['nonterminal','terminal','auth-unreconciled','inconsistent','unreserved'].includes(r.state as string)&&r.reuse==='blocked'&&r.reason==='identity-and-cycle-contract-not-qualified'?{kind:r.kind,state:r.state as Extract<LifecycleProof,{kind:'email-assessment'}>['state'],reuse:r.reuse,reason:r.reason}:null;
  if(r.operationId!==w.operationId||r.targetId!==w.targetId||r.profileId!==w.profileId||!ver(r.version))return null;
  if(w.action==='reactivate')return exact(r,'actorUserId,kind,operationId,profileId,reason,targetId,version')&&r.kind==='admission-blocked'&&r.reason==='fresh-authentication-not-qualified'&&r.version===w.expectedVersion?{kind:r.kind,reason:r.reason,version:r.version,operationId:w.operationId}:null;
  return exact(r,'actorUserId,externalReconciliationRequired,kind,operationId,profileId,state,targetId,version')&&r.kind==='terminal'&&r.state===(w.action==='delete'?'deleted':'cancelled')&&r.version===w.expectedVersion+1&&typeof r.externalReconciliationRequired==='boolean'&&!(w.action==='delete'&&r.externalReconciliationRequired)?{kind:r.kind,state:r.state as 'deleted'|'cancelled',version:r.version,operationId:w.operationId,externalReconciliationRequired:r.externalReconciliationRequired}:null;

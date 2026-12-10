@@ -68,7 +68,8 @@ language sql stable security definer set search_path = '' as $$
       pg_catalog.jsonb_build_object('user_id', a.user_id, 'role', a.role, 'status', a.status) end)
   from (select p_actor as actor_id) as input
   left join public.cms_admins as m on m.user_id=input.actor_id
-  left join public.accounts as a on a.user_id=input.actor_id;
+  left join public.accounts as a on a.user_id=input.actor_id
+  where cms_private.account_cycle_is_consistent(p_actor);
 $$;
 -- Same transaction: no committed default-EXECUTE exposure window.
 revoke all on function cms_private.read_administrative_account(uuid)

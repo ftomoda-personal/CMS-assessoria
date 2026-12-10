@@ -24,4 +24,5 @@ export const STUDENT_CATALOG_SQL = `SELECT pg_catalog.jsonb_build_object(
 ) AS result
 FROM (SELECT $1::pg_catalog.uuid AS actor_id) input
 LEFT JOIN public.accounts a ON a.user_id = input.actor_id
-LEFT JOIN public.cms_admins m ON m.user_id = input.actor_id`;
+LEFT JOIN public.cms_admins m ON m.user_id = input.actor_id
+WHERE cms_private.account_cycle_is_consistent(input.actor_id)`;
