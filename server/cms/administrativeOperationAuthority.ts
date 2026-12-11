@@ -1,3 +1,4 @@
+import { blockedChannelResult } from './authorizationChannels.ts';
 import type { HeaderFields } from '../als/bearer.ts';
 import type { createCurrentAccountService } from './currentAccount.ts';
 
@@ -8,12 +9,12 @@ const administrativeOperations = [
 
 type AdministrativeOperation = typeof administrativeOperations[number];
 type Authorization =
-  | { readonly kind: 'allowed'; readonly actorUserId: string }
   | { readonly kind: 'unauthenticated' | 'forbidden' | 'unavailable' };
 
-/** Bind the operation at the server endpoint. Forward the original verified bearer
- * through a request-local API client so RLS/RPC checks re-evaluate the same actor.
- * Each call checks current authority; its result is scoped to this request.
+/** I04: legacy forwarding remains explicitly unavailable after authentication.
+ * A future binding must revalidate session/cycle/epoch and target atomically.
+ * This function never authorizes legacy REST/RPC operations or returns an actor
+ * capability for a later independent write.
  */
 export function createAdministrativeOperationAuthority(
   currentAccount: Pick<ReturnType<typeof createCurrentAccountService>, 'query'>,
@@ -26,7 +27,8 @@ export function createAdministrativeOperationAuthority(
       if (signal.aborted) return { kind: 'unavailable' };
       if (result.kind !== 'current') return { kind: result.kind };
       if (result.account.role !== 'administrator' || result.account.status !== 'active') return { kind: 'forbidden' };
-      return { kind: 'allowed', actorUserId: result.account.userId };
+      // UID-only forwarding into old REST/RPC cannot carry transactional admission.
+      return blockedChannelResult(operation.startsWith('partners:')?'partners-rest-rpc':'offers-rest-rpc');
     } catch {
       return { kind: 'unavailable' };
     }

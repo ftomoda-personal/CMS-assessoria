@@ -123,7 +123,7 @@ test('server authorization rechecks the actor and permission for each operation'
   // @ts-expect-error Unregistered runtime operation must also fail closed.
   assert.deepEqual(await authorize('accounts:update', headers, signal), { kind: 'forbidden' });
   assert.deepEqual(await authorize('offers:save', [], signal), { kind: 'unauthenticated' });
-  assert.deepEqual(await authorize('offers:save', headers, signal), { kind: 'allowed', actorUserId: actor });
+  assert.deepEqual(await authorize('offers:save', headers, signal), { kind: 'unavailable' });
   f.replace({ account: { user_id: actor, role: 'student', status: 'active' }, membership: null });
   assert.deepEqual(await authorize('offers:save', headers, signal), { kind: 'forbidden' });
   f.replace({ ...admin(), membership: null });
