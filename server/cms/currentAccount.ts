@@ -1,3 +1,4 @@
+import { cycleCounter } from './cycleAccess.ts';
 import { diagnosticFailure, diagnosticStage } from './currentAccountDiagnostics.ts';
 import { performance } from 'node:perf_hooks';
 import { extractBearer } from '../als/bearer.ts';
@@ -14,14 +15,18 @@ export interface CurrentAccountDependencies {
   readonly deadlineMs: number;
   readonly nowSeconds: () => number;
   readonly createAuth: (signal: AbortSignal) => ExplicitTokenAuth;
-  /** Qualified, request-local database read in ONE snapshot. Resolve as
-   * {account: {user_id,role,status}|null, membership: {user_id}|null}.
+  /** Qualified, request-local SESSION/CYCLE admission and account read in ONE snapshot. Resolve as
+   * {account: {user_id,role,status}|null, membership: {user_id}|null, admission: {cycleId,subjectId,sessionId,epoch,generation}|null}.
    * Actor comes exclusively from verified Auth. Null means confirmed absence;
    * permission/transport/query failures must throw, never become null.
-   * The explicit server composition supplies the dedicated SQL reader.
+   * Legacy UID-only readers are rejected. Use the contained session reader seam;
+   * no operational binding or implicit admission is supplied by this factory.
    */
-  readonly readCurrentAccount: (actorUserId: string, signal: AbortSignal) => Promise<unknown>;
+  readonly readCurrentAccount: (actorUserId: string, signal: AbortSignal, sessionId?:string) => Promise<unknown>;
 }
+export interface CurrentCycleSession {readonly cycleId:string;readonly subjectId:string;readonly sessionId:string;readonly epoch:string;readonly generation:string}
+const sessionBindings=new WeakMap<object,CurrentCycleSession>();
+export function currentCycleSession(account:unknown):CurrentCycleSession|null{return account&&typeof account==='object'?sessionBindings.get(account)??null:null;}
 const uuid = (v: unknown): v is string => typeof v === 'string'
   && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v)
   && v !== '00000000-0000-0000-0000-000000000000';
@@ -64,8 +69,8 @@ export function createCurrentAccountService(deps: CurrentAccountDependencies) {
         const auth = deps.createAuth(controller.signal);
         const verified = await auth.getClaims(token, { allowExpired: false }); current();
         if (verified.error || !verified.data) return authFailure(verified.error);
-        const claims = verified.data.claims; const actor = claims.sub; const now = deps.nowSeconds();
-        if (!uuid(actor) || claims.iss !== deps.issuer
+        const claims = verified.data.claims; const actor = claims.sub; const sessionId=claims.session_id; const now = deps.nowSeconds();
+        if (!uuid(actor) || !uuid(sessionId) || claims.iss !== deps.issuer
           || !(claims.aud === deps.audience || (Array.isArray(claims.aud) && claims.aud.length > 0
             && claims.aud.every(a => typeof a === 'string') && claims.aud.includes(deps.audience)))
           || !Number.isSafeInteger(claims.exp) || claims.exp <= now
@@ -75,11 +80,13 @@ export function createCurrentAccountService(deps: CurrentAccountDependencies) {
         const user = await auth.getUser(token); current();
         if (user.error || !user.data.user) return authFailure(user.error);
         if (user.data.user.id !== actor) return { kind: 'unauthenticated' };
-        const raw = record(await deps.readCurrentAccount(actor, controller.signal)); current();
+        const raw = record(await deps.readCurrentAccount(actor, controller.signal, sessionId)); current();
         diagnosticStage('pg_read_current_account');
         const invalidResult = () => { diagnosticFailure('result_invalid'); return unavailable; };
-        if (!raw || Object.keys(raw).sort().join() !== 'account,membership') return invalidResult();
-        if (raw.account === null) return { kind: 'forbidden' };
+        if (!raw || Object.keys(raw).sort().join() !== 'account,admission,membership') return invalidResult();
+        if (raw.account === null) return raw.admission===null?{ kind: 'forbidden' }:invalidResult();
+        const admission=record(raw.admission);
+        if(!admission||Object.keys(admission).sort().join()!=='cycleId,epoch,generation,sessionId,subjectId'||!uuid(admission.cycleId)||admission.subjectId!==actor||admission.sessionId!==sessionId||!cycleCounter(admission.epoch)||!cycleCounter(admission.generation))return {kind:'forbidden'};
         const account = record(raw.account); const member = record(raw.membership);
         if (!account || Object.keys(account).sort().join() !== 'role,status,user_id'
           || !uuid(account.user_id) || (account.role !== 'student' && account.role !== 'administrator')
@@ -94,7 +101,9 @@ export function createCurrentAccountService(deps: CurrentAccountDependencies) {
           : hasStudentAccess(actor, projection) && membership === null;
         if (!allowed) return { kind: 'forbidden' };
         current();
-        return { kind: 'current', account: Object.freeze({ userId: actor, role: projection.role, status: 'active' }) };
+        const result=Object.freeze({userId:actor,role:projection.role,status:'active' as const});
+        sessionBindings.set(result,Object.freeze({...admission}) as unknown as CurrentCycleSession);
+        return {kind:'current',account:result};
       };
       const result = await Promise.race([work(), timeout]); current();return result;
     } catch { return unavailable; }

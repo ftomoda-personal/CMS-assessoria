@@ -1,4 +1,5 @@
 import type { HeaderFields } from '../als/bearer.ts';
+import { currentCycleSession } from './currentAccount.ts';
 import type { createCurrentAccountService } from './currentAccount.ts';
 import { parseCurrentAccount } from '../../src/features/accounts/currentAccount.ts';
 import type { CatalogOffer, StudentCatalogState } from '../../src/features/student-catalog/presentation.ts';
@@ -18,7 +19,7 @@ export interface StudentCatalogDependencies {
    * Principal, TLS, transaction policy and ACL qualification remain prerequisites
    * to binding a real implementation; this module grants no database authority.
    */
-  readonly readSnapshot: (statement: Readonly<{ text: string; values: readonly [string] }>, signal: AbortSignal) => Promise<unknown>;
+  readonly readSnapshot: (statement: Readonly<{ text: string; values: readonly [string,string,string,string,string] }>, signal: AbortSignal) => Promise<unknown>;
 }
 export type StudentCatalogResult =
   | { readonly kind: 'ready'; readonly offers: readonly CatalogOffer[] }
@@ -68,9 +69,10 @@ export function createStudentCatalogReader(deps?: StudentCatalogDependencies) {
         const account = parseCurrentAccount({ account: auth.account }, auth.account?.userId); // Validate even trusted adapter output.
         if (!account) return unavailable;
         if (account.role !== 'student') return { kind: 'forbidden' };
-        const statement = Object.freeze({ text: STUDENT_CATALOG_SQL, values: Object.freeze([account.userId] as const) });
+        const admission=currentCycleSession(auth.account);if(!admission||admission.subjectId!==account.userId)return unavailable;
+        const statement = Object.freeze({ text: STUDENT_CATALOG_SQL, values: Object.freeze([account.userId,admission.sessionId,admission.cycleId,admission.generation,admission.epoch] as const) });
         const snapshot = record(await deps.readSnapshot(statement, controller.signal)); current();
-        if (!snapshot || snapshot.actorUserId !== account.userId || !Array.isArray(snapshot.offers)) return unavailable;
+        if (!snapshot || snapshot.actorUserId !== account.userId || !Array.isArray(snapshot.offers)||!record(snapshot.admission)||Object.entries(admission).some(([k,v])=>record(snapshot.admission)?.[k]!==v)) return unavailable;
         if (snapshot.account === null) return { kind: 'forbidden' };
         const raw = record(snapshot.account);
         if (!raw || !uuid(raw.userId) || !['student', 'administrator'].includes(raw.role as string)

@@ -2,15 +2,20 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createStudentCatalogReader, studentCatalogPresentation } from '../server/cms/studentCatalog.ts';
+import { createCurrentAccountService } from '../server/cms/currentAccount.ts';
+import type { ExplicitTokenAuth } from '../server/cms/supabaseAccountAuthority.ts';
 import { STUDENT_CATALOG_SQL } from '../server/cms/studentCatalogQuery.ts';
 import type { StudentCatalogDependencies } from '../server/cms/studentCatalog.ts';
 const a='11111111-1111-4111-8111-111111111111', b='22222222-2222-4222-8222-222222222222';
 const id='33333333-3333-4333-8333-333333333333';
+const sid='99999999-9999-4999-8999-999999999999',cycle='88888888-8888-4888-8888-888888888888';
+const admission=(userId=a)=>({cycleId:cycle,subjectId:userId,sessionId:sid,generation:'1',epoch:'1'});
+async function verifiedAccount(userId=a){return createCurrentAccountService({issuer:'https://auth.synthetic.invalid/auth/v1',audience:'authenticated',deadlineMs:1000,nowSeconds:()=>1000,createAuth:()=>({getClaims:async()=>({error:null,data:{claims:{sub:userId,session_id:sid,iss:'https://auth.synthetic.invalid/auth/v1',aud:'authenticated',exp:1100}}}),getUser:async()=>({error:null,data:{user:{id:userId}}})}) as unknown as ExplicitTokenAuth,readCurrentAccount:async()=>({account:{user_id:userId,role:'student',status:'active'},membership:null,admission:admission(userId)})}).query([['Authorization','Bearer e30.e30.c2ln']]);}
 const account=(userId=a)=>({userId,role:'student' as const,status:'active' as const});
 const offer=()=>({id,title:'Oferta',subtitle:null,description:'Utilize conforme descrição.',partnerName:'Parceiro',status:'active',publishedAt:'2026-12-07T12:00:00Z',partnerAvailable:true,enabled:true,deletedAt:null});
-const snapshot=(userId=a)=>({actorUserId:userId,account:account(userId),membership:null,offers:[offer()]});
+const snapshot=(userId=a)=>({actorUserId:userId,admission:admission(userId),account:account(userId),membership:null,offers:[offer()]});
 function reader(value:unknown=snapshot(), overrides:Partial<StudentCatalogDependencies>={}) {
- return createStudentCatalogReader({deadlineMs:1000,currentAccount:{query:async()=>({kind:'current',account:account()})},readSnapshot:async()=>value,...overrides});
+ return createStudentCatalogReader({deadlineMs:1000,currentAccount:{query:async()=>verifiedAccount()},readSnapshot:async()=>value,...overrides});
 }
 test('default remains unavailable; no client, account or actor argument enables it',async()=>{
  assert.deepEqual(await createStudentCatalogReader().query([]),{kind:'unavailable'});
@@ -64,8 +69,8 @@ for(const [name,patch] of [
 });
 test('two verified active students receive identical whole set; actor is parameterized only for account eligibility',async()=>{
  const requests:unknown[]=[];
- const r=reader(null,{currentAccount:{query:async headers=>({kind:'current',account:account((headers as readonly (readonly [string,string])[])[0][1])})},readSnapshot:async(statement)=>{
-  requests.push(statement);assert.equal(statement.text,STUDENT_CATALOG_SQL);assert.equal(statement.values.length,1);
+ const r=reader(null,{currentAccount:{query:async headers=>verifiedAccount((headers as readonly (readonly [string,string])[])[0][1])},readSnapshot:async(statement)=>{
+  requests.push(statement);assert.equal(statement.text,STUDENT_CATALOG_SQL);assert.equal(statement.values.length,5);
   assert.ok(Object.isFrozen(statement));assert.ok(Object.isFrozen(statement.values));return snapshot(statement.values[0]);
  }});
  const [x,y]=await Promise.all([r.query([['Authorization',a]]),r.query([['Authorization',b]])]);
@@ -99,9 +104,16 @@ test('deadline terminates a nonresponsive source without retry',async()=>{
 test('contained SQL is a single explicit projection using existing authoritative status; no functions, grants or policy',()=>{
  assert.match(STUDENT_CATALOG_SQL,/public\.offer_effective_status\(o\) = 'active'/);
  assert.match(STUDENT_CATALOG_SQL,/p\.available IS TRUE/);assert.match(STUDENT_CATALOG_SQL,/o\.published_at IS NOT NULL/);
- assert.match(STUDENT_CATALOG_SQL,/a\.role = 'student'.*a\.status = 'active'.*m\.user_id IS NULL/);
+ assert.match(STUDENT_CATALOG_SQL,/a\.role = 'student'.*a\.status = 'active'.*m\.subject_id IS NULL/);
  assert.doesNotMatch(STUDENT_CATALOG_SQL,/\b(GRANT|CREATE|INSERT|UPDATE|DELETE|SECURITY DEFINER)\b|select\s+\*/i);
  assert.equal((STUDENT_CATALOG_SQL.match(/\$1/g)??[]).length,1);
  assert.doesNotMatch(readFileSync('api/cms.ts','utf8'),/studentCatalog/);
  assert.doesNotMatch(readFileSync('src/app/AuthRouteBoundary.tsx','utf8'),/createStudentCatalogReader/);
+});
+
+test('I03 a plain active account object cannot fabricate session admission',async()=>{
+ let reads=0;const r=reader(null,{currentAccount:{query:async()=>({kind:'current',account:account()})},readSnapshot:async()=>{reads++;return snapshot();}});assert.equal((await r.query([])).kind,'unavailable');assert.equal(reads,0);
+});
+for(const patch of [{epoch:'2'},{generation:'2'},{sessionId:b},{cycleId:b}])test('I03 catalogue denies snapshot authority drift '+JSON.stringify(patch),async()=>{
+ assert.equal((await reader({...snapshot(),admission:{...admission(),...patch}}).query([])).kind,'unavailable');
 });

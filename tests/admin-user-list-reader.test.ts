@@ -149,8 +149,8 @@ import { createCurrentAccountService } from '../server/cms/currentAccount.ts';
 import type { ExplicitTokenAuth } from '../server/cms/supabaseAccountAuthority.ts';
 for(const [userId,membership] of [[uuid(99),{user_id:actor}],[actor,null],[actor,{user_id:uuid(99)}]] as const)test('real currentAccount boundary rejects identity/membership mismatch before list SQL',async()=>{
  const authority=createCurrentAccountService({issuer:'https://auth.synthetic.invalid/auth/v1',audience:'authenticated',deadlineMs:500,nowSeconds:()=>1000,
-  createAuth:()=>({getClaims:async()=>({error:null,data:{claims:{sub:actor,iss:'https://auth.synthetic.invalid/auth/v1',aud:'authenticated',exp:1100}}}),getUser:async()=>({error:null,data:{user:{id:userId}}})}) as unknown as ExplicitTokenAuth,
-  readCurrentAccount:async()=>({account:{user_id:actor,role:'administrator',status:'active'},membership}),
+  createAuth:()=>({getClaims:async()=>({error:null,data:{claims:{session_id:'90000000-0000-4000-8000-000000000009',sub:actor,iss:'https://auth.synthetic.invalid/auth/v1',aud:'authenticated',exp:1100}}}),getUser:async()=>({error:null,data:{user:{id:userId}}})}) as unknown as ExplicitTokenAuth,
+  readCurrentAccount:async()=>({admission:{cycleId:'80000000-0000-4000-8000-000000000008',subjectId:actor,sessionId:'90000000-0000-4000-8000-000000000009',epoch:'1',generation:'1'},account:{user_id:actor,role:'administrator',status:'active'},membership}),
  });const m=setup([row(1)],{currentAccount:authority});const result=await m.reader.query([['Authorization','Bearer e30.e30.c2ln']],request);assert.notEqual(result.kind,'ready');assert.equal(m.calls.length,0);
 });
 test('failed header enumeration cannot authorize or return any rows',async()=>{

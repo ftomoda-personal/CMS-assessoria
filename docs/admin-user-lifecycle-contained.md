@@ -171,3 +171,8 @@ RN-12/RN-15 coerentes em fonte no escopo examinado; RN-13/RN-14 corretamente blo
 Alteradas somente as seções de revisão deste documento e do roadmap. Fontes, migrations (inclusive históricas), testes, qualificações e 244 não rastreados anteriores preservados pelo snapshot desta revisão; índice vazio, branch/HEAD e proteção de deployment intactos. Nenhum teste, typecheck, lint, SQL, serviço, remoto, staging, commit ou push.
 
 **Próxima intervenção única recomendada:** commit local seletivo do incremento PARTIAL, mediante revisão e autorização expressa, mantendo L01/L02/L03 e gates operacionais registrados; não iniciar RN-13/RN-14 operacionais ou outra frente automaticamente.
+
+
+## Compatibilidade com Incremento 03 — 11/12/2026
+
+O histórico acima registra o escopo daquela intervenção. [I-03 contido](account-activation-admission-and-reactivation-contained.md) acrescenta composição de ativação/consumo/recibo, membership retido, generation/época e admissão por sessão, além de reativação pendente de autenticação nova. Funções históricas UID-only incompatíveis recusam uso após a nova migration; não são fallback operacional. Verificação I-02 previamente persistida não é promovida implicitamente a prova I-03. Nenhum SQL/serviço/Auth real executado; qualificação dinâmica e fechamento de canais pendentes. RN-13 BLOCKED, RN-14 ADMISSION_BLOCKED, ADMIN_USER_LIFECYCLE PARTIAL, L03/I01-Q01 e demais findings preservados. Sem alteração das migrations históricas ou remediação independente.

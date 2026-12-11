@@ -128,14 +128,14 @@ for(const [role,status,member,allowed] of [
  ['student','disabled',false,false],['administrator','disabled',false,false],['administrator','active',false,false],['student','active',true,false],['student','unknown',false,false],
 ] as const)test(`currentAccount admission ${role}/${status}/membership=${member}`,async()=>{
  const service=createCurrentAccountService({issuer:'https://auth.synthetic.invalid/auth/v1',audience:'authenticated',deadlineMs:500,nowSeconds:()=>1000,
-  createAuth:()=>({getClaims:async()=>({error:null,data:{claims:{sub:uid,iss:'https://auth.synthetic.invalid/auth/v1',aud:'authenticated',exp:1100}}}),getUser:async()=>({error:null,data:{user:{id:uid}}})}) as unknown as ExplicitTokenAuth,
-  readCurrentAccount:async()=>({account:{user_id:uid,role,status},membership:member?{user_id:uid}:null}),
+  createAuth:()=>({getClaims:async()=>({error:null,data:{claims:{session_id:'90000000-0000-4000-8000-000000000009',sub:uid,iss:'https://auth.synthetic.invalid/auth/v1',aud:'authenticated',exp:1100}}}),getUser:async()=>({error:null,data:{user:{id:uid}}})}) as unknown as ExplicitTokenAuth,
+  readCurrentAccount:async()=>({admission:{cycleId:'80000000-0000-4000-8000-000000000008',subjectId:uid,sessionId:'90000000-0000-4000-8000-000000000009',epoch:'1',generation:'1'},account:{user_id:uid,role,status},membership:member?{user_id:uid}:null}),
  });assert.equal((await service.query(headers)).kind==='current',allowed);
 });
 test('currentAccount rejects an Auth identity without CMS account',async()=>{
  const service=createCurrentAccountService({issuer:'https://auth.synthetic.invalid/auth/v1',audience:'authenticated',deadlineMs:500,nowSeconds:()=>1000,
-  createAuth:()=>({getClaims:async()=>({error:null,data:{claims:{sub:uid,iss:'https://auth.synthetic.invalid/auth/v1',aud:'authenticated',exp:1100}}}),getUser:async()=>({error:null,data:{user:{id:uid}}})}) as unknown as ExplicitTokenAuth,
-  readCurrentAccount:async()=>({account:null,membership:null}),
+  createAuth:()=>({getClaims:async()=>({error:null,data:{claims:{session_id:'90000000-0000-4000-8000-000000000009',sub:uid,iss:'https://auth.synthetic.invalid/auth/v1',aud:'authenticated',exp:1100}}}),getUser:async()=>({error:null,data:{user:{id:uid}}})}) as unknown as ExplicitTokenAuth,
+  readCurrentAccount:async()=>({admission:null,account:null,membership:null}),
  });assert.equal((await service.query(headers)).kind,'forbidden');
 });
 test('source containment: incremental atomic transition, hooks, no Auth creation or public binding',()=>{

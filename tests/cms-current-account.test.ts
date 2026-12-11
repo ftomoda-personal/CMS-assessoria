@@ -6,11 +6,14 @@ import { createCmsHandler } from '../server/cms/handler.ts';
 import type { ExplicitTokenAuth } from '../server/cms/supabaseAccountAuthority.ts';
 const actor = '10000000-0000-4000-8000-000000000001';
 const other = '20000000-0000-4000-8000-000000000002';
+const sid='90000000-0000-4000-8000-000000000009';
+const cycle='80000000-0000-4000-8000-000000000008';
+const admission=()=>({cycleId:cycle,subjectId:actor,sessionId:sid,generation:'1',epoch:'1'});
 const token = 'e30.e30.c2ln';
 const headers = [['Authorization', `Bearer ${token}`]] as const;
 const admin = () => ({ account: { user_id: actor, role: 'administrator', status: 'active' }, membership: { user_id: actor } });
 function fixture(options: { snapshot?: unknown; dbFailure?: boolean; claims?: Record<string, unknown>;
-  authError?: { status: number }; identity?: string; hang?: boolean } = {}) {
+  authError?: { status: number }; identity?: string; hang?: boolean; legacyReader?:boolean } = {}) {
   let reads = 0; let claimsCalls = 0; let userCalls = 0;
   let snapshot: unknown = Object.hasOwn(options, 'snapshot') ? options.snapshot : admin();
   let release: (value: unknown) => void = () => {};
@@ -19,15 +22,15 @@ function fixture(options: { snapshot?: unknown; dbFailure?: boolean; claims?: Re
     createAuth: () => ({
       async getClaims(received: string, settings: unknown) {
         claimsCalls++;assert.equal(received, token);assert.deepEqual(settings, { allowExpired: false });
-        return { error: options.authError ?? null, data: { claims: { sub: actor, iss: 'https://auth.synthetic.invalid/auth/v1', aud: 'authenticated', exp: 1100, ...options.claims } } };
+        return { error: options.authError ?? null, data: { claims: { sub: actor, session_id:sid, iss: 'https://auth.synthetic.invalid/auth/v1', aud: 'authenticated', exp: 1100, ...options.claims } } };
       },
       async getUser(received: string) {userCalls++;assert.equal(received, token);return { error: null, data: { user: { id: options.identity ?? actor } } };},
     } as unknown as ExplicitTokenAuth),
-    async readCurrentAccount(userId, signal) {
-      reads++;assert.equal(userId, actor);assert.equal(signal.aborted, false);
+    async readCurrentAccount(userId, signal,sessionId) {
+      reads++;assert.equal(userId, actor);assert.equal(sessionId,sid);assert.equal(signal.aborted, false);
       if (options.dbFailure) throw Error('PRIVATE_DATABASE_DETAILS');
       if (options.hang) return new Promise(resolve => { release = resolve; });
-      return snapshot;
+      return options.legacyReader?snapshot:snapshot&&typeof snapshot==='object'&&!Array.isArray(snapshot)&&!Object.hasOwn(snapshot,'admission')?{...snapshot,admission:(snapshot as {account?:unknown}).account===null?null:admission()}:snapshot;
     },
   });
   return { service, handler: createCmsHandler({ currentAccount: service, requestDeadlineMs: 1000 }),
@@ -127,3 +130,9 @@ test('server authorization rechecks the actor and permission for each operation'
   assert.deepEqual(await authorize('partners:delete', headers, signal), { kind: 'forbidden' });
   assert.equal(f.reads(), 3);
 });
+
+for(const value of [null,{...admission(),sessionId:other},{...admission(),generation:1},{...admission(),epoch:'0'}])test('I03 current-account rejects missing/mismatched session admission '+JSON.stringify(value),async()=>{
+ const f=fixture({snapshot:{...admin(),admission:value}});assert.equal((await f.service.query(headers)).kind,'forbidden');
+});
+test('I03 UID-only legacy reader never becomes admission',async()=>{const f=fixture({legacyReader:true});assert.equal((await f.service.query(headers)).kind,'unavailable');});
+test('I03 JWT without a session ID cannot reach the admission reader',async()=>{const f=fixture({claims:{session_id:undefined}});assert.equal((await f.service.query(headers)).kind,'unauthenticated');assert.equal(f.reads(),0);});

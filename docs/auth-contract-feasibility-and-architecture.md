@@ -199,3 +199,10 @@ Antes dessa reutilização, os incrementos seguintes precisarão evoluir explici
 AUTH_IDENTITY_PROVENANCE_AND_INVITATION_ATTEMPTS=IMPLEMENTED_CONTAINED. Reconciliação/desafio/evidências exclusivamente sintéticos; sem gateway Auth real, senha/grant observado, ativação final ou admissão por época. L02=REMEDIATED_IN_SOURCE, DB pendente. Os canais antigos incompatíveis permanecem bloqueados, com readers de autoridade por vínculo vigente e composição final ainda condicionada ao Incremento 03. Fábrica/prova synthetic-only não poderá ser promovida implicitamente para autoridade operacional.
 
 697 resultados PASS na rodada afetada (90 novos), checks direcionados aprovados; dois SQL/seis specs NOT_EXECUTED. I01-Q01 continua pendente na frente de qualificação do Incremento 04; L03 e demais gates preservados. RN-13=BLOCKED, RN-14=ADMISSION_BLOCKED, ADMIN_USER_LIFECYCLE=PARTIAL; ACCESS_LOCAL_QUALIFICATION BLOCKED, 21 integrados NOT_EXECUTED, ambiente/L-02F suspensos. Nenhum projeto/serviço/remoto acessado. Próxima intervenção única: revisão técnica dirigida do Incremento 02, sem iniciar 03/04.
+
+
+## Incremento 03 contido — 11/12/2026
+
+DA-01..04 permanecem aprovadas. Implementado em fonte o contrato privado de grant observado, ativação/consumo/recibo e admissão por ciclo/SID/generation/época, incluindo desativação e reativação pendente. [Contratos, consumidores, testes e limitações](account-activation-admission-and-reactivation-contained.md). Evidência exclusivamente sintética; Auth/PostgreSQL NOT_EXECUTED, sem binding/grant operacional. Nenhum novo autenticador, login adicional obrigatório, associação por email ou atomicidade distribuída. Captura anterior ao callback; CAS e autorização persistente revalidados no finalizador.
+
+RN-13 BLOCKED, RN-14 ADMISSION_BLOCKED, lifecycle PARTIAL e I-04 CONDITIONAL/não iniciado. Gate global de canais, provider e owners/RLS ainda dependem de qualificação autorizada. Próxima intervenção única: revisão dirigida I-03; não executar I-04 ou ambiente.

@@ -482,3 +482,8 @@ HEAD/árvore, branch staging/current-account e índice vazio preservados. Total 
 RN-01..15 e DA-01..04 preservadas. RN-13=BLOCKED, RN-14=ADMISSION_BLOCKED, ADMIN_USER_LIFECYCLE=PARTIAL, L01 remediado em fonte com DB pendente; L03, I01-Q01 e findings históricos independentes pendentes. ACCESS_LOCAL_QUALIFICATION=BLOCKED; 21 integrados NOT_EXECUTED; ambiente integrado/L-02F suspensos; F07 não iniciado. Nenhum remoto, Auth/Storage real, serviço, instalação, SQL, grant operacional, binding, staging, commit ou push. Sem autorização de deployment, integração operacional ou release.
 
 Próxima intervenção única recomendada: **commit local seletivo dos 28 caminhos/hunks revisados**, somente após revisão do proprietário e autorização expressa. Não iniciar I-03/I-04 ou nova implementação.
+
+
+## Compatibilidade com Incremento 03 — 11/12/2026
+
+O histórico acima registra o escopo daquela intervenção. [I-03 contido](account-activation-admission-and-reactivation-contained.md) acrescenta composição de ativação/consumo/recibo, membership retido, generation/época e admissão por sessão, além de reativação pendente de autenticação nova. Funções históricas UID-only incompatíveis recusam uso após a nova migration; não são fallback operacional. Verificação I-02 previamente persistida não é promovida implicitamente a prova I-03. Nenhum SQL/serviço/Auth real executado; qualificação dinâmica e fechamento de canais pendentes. RN-13 BLOCKED, RN-14 ADMISSION_BLOCKED, ADMIN_USER_LIFECYCLE PARTIAL, L03/I01-Q01 e demais findings preservados. Sem alteração das migrations históricas ou remediação independente.

@@ -101,8 +101,8 @@ test('static SQL protects last-admin count after locks, active-only membership c
 test('real existing authority boundary rejects incompatible Auth identity before management dispatch',async()=>{
  let mutations=0;
  const authority=createCurrentAccountService({issuer:'https://auth.synthetic.invalid/auth/v1',audience:'authenticated',deadlineMs:500,nowSeconds:()=>1000,
-  createAuth:()=>({getClaims:async()=>({error:null,data:{claims:{sub:a,iss:'https://auth.synthetic.invalid/auth/v1',aud:'authenticated',exp:1100}}}),getUser:async()=>({error:null,data:{user:{id:b}}})}) as unknown as ExplicitTokenAuth,
-  readCurrentAccount:async()=>({account:{user_id:a,role:'administrator',status:'active'},membership:{user_id:a}}),
+  createAuth:()=>({getClaims:async()=>({error:null,data:{claims:{session_id:'90000000-0000-4000-8000-000000000009',sub:a,iss:'https://auth.synthetic.invalid/auth/v1',aud:'authenticated',exp:1100}}}),getUser:async()=>({error:null,data:{user:{id:b}}})}) as unknown as ExplicitTokenAuth,
+  readCurrentAccount:async()=>({admission:{cycleId:'80000000-0000-4000-8000-000000000008',subjectId:a,sessionId:'90000000-0000-4000-8000-000000000009',epoch:'1',generation:'1'},account:{user_id:a,role:'administrator',status:'active'},membership:{user_id:a}}),
  });
  const result=await service({currentAccount:authority,execute:async()=>{mutations++;return {kind:'uncertain'};}}).execute([['Authorization','Bearer e30.e30.c2ln']],intent);
  assert.deepEqual(result,{kind:'rejected'});assert.equal(mutations,0);
