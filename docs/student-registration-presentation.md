@@ -125,3 +125,7 @@ INVITATION_DELIVERY = NOT_EXECUTED
 AUTH_DIAGNOSTIC = SUSPENDED
 MVP_SCOPE = PRESERVED
 RELEASE_READINESS = NOT_ESTABLISHED
+
+## AP-01 — contratos sintéticos e feedback por etapa — 16/12/2026
+
+[AP-01 implementado e validado localmente](ap01-forms-and-stage-feedback.md), revisão visual humana PASS: aprovação consolidada de 30/30 critérios do AP-01, UX-01..05 integralmente aprovadas, sem ajustes, pendências ou observações. O formulário agora usa gateway sintético por etapa e conserva nome/sobrenome separados; a descrição histórica do callback displayName e fotografia fora da solicitação não descreve esta composição nova. Nomes compostos, sobrenome/foto opcionais, função, validações e layout preservados. Toast simples e Dialog de ressalvas/indeterminação seguem UX-01..05; cadastro confirmado retorna à lista, incerto mantém bloqueio. Foto não impede convite elegível (RN-09); envio aceito não prova entrega/ativação/admissão. Nenhuma integração real, autorregistro, alteração Figma/Spectra ou versionamento executados. Bloqueios operacionais preservados.

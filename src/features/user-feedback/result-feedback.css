@@ -1,0 +1,7 @@
+/* Application composition only; Spectra sources and tokens are unchanged. */
+.ap01-result-dialog { background: var(--color-foundation-surface); color: var(--color-content-foreground); }
+.ap01-result-dialog .spectra-dialog__title { white-space: normal; overflow: visible; text-overflow: clip; }
+.ap01-result-dialog .spectra-dialog__description { color: var(--color-content-foreground-muted); }
+.ap01-result-body { background: transparent; color: var(--color-content-foreground); overflow-wrap: anywhere; }
+.ap01-result-body dl { display: grid; gap: var(--spacing-3); }
+.ap01-result-body dd { margin-inline-start: 0; }

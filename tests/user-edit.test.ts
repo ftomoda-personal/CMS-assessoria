@@ -1,3 +1,4 @@
+import { runForm } from '../src/features/user-feedback/operations.ts';
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync, existsSync } from "node:fs";
@@ -9,13 +10,13 @@ import { validatePreviewPhoto } from "../src/features/student-registration/photo
 const user: EditUser = { id: "fictional", firstName: "João Pedro", lastName: "da Conceição", email: "joao@example.invalid", role: "student", status: "active", photo: null };
 function setup(patch: Partial<EditUser> = {}, context: EditContext = { ownAccount: false, lastActiveAdministrator: false }, driver?: () => Promise<EditOutcome>) {
   const calls: unknown[] = [], completed: unknown[] = []; let returned = 0;
-  const callbacks: SyntheticEditCallbacks = { save: async payload => { calls.push(payload); return driver ? driver() : "confirmed"; }, disable: async () => { calls.push("disable"); return driver ? driver() : "confirmed"; }, reactivate: async () => { calls.push("reactivate"); return driver ? driver() : "confirmed"; }, delete: async () => { calls.push("delete"); return driver ? driver() : "confirmed"; }, onReturn: () => { returned++; }, onConfirmed: (op, value) => completed.push([op, value]) };
+  const callbacks: SyntheticEditCallbacks = { save: async payload => { calls.push(payload); return runForm('edit',payload,{data:async()=>{const v=driver?await driver():'confirmed';return v==='rejected'?'blocked':v==='unknown' as EditOutcome?'uncertain':v;},photo:async()=>({state:'confirmed',storage:payload.photo.kind==='remove'?'unchanged':'confirmed',association:'confirmed',availability:payload.photo.kind==='remove'?'unavailable':'available',previous:'unknown'}),invitation:async()=> 'not-started',canInvite:()=>false}); }, disable: async () => { calls.push("disable"); return driver ? driver() : "confirmed"; }, reactivate: async () => { calls.push("reactivate"); return driver ? driver() : "confirmed"; }, delete: async () => { calls.push("delete"); return driver ? driver() : "confirmed"; }, onReturn: () => { returned++; }, onConfirmed: (op, value) => completed.push([op, value]) };
   const c = createEditController({ ...user, ...patch }, context, callbacks);
   return { c, calls, completed, returned: () => returned };
 }
-test("email immutable: update payload contains only composed displayName and role", async () => {
+test("email immutable: update payload preserves separate names and photo intent", async () => {
   const { c, calls } = setup(); c.change({ firstName: " Ana María ", lastName: "" }); await c.request("save");
-  assert.deepEqual(calls, [{ displayName: "Ana María", role: "student" }]); assert.equal(c.getSnapshot().user.email, user.email);
+  assert.deepEqual(calls, [{ firstName: "Ana María",lastName:"", role: "student",photo:{kind:"keep"},dataChanged:true }]); assert.equal(c.getSnapshot().user.email, user.email);
   assert.match(readFileSync("src/features/user-edit/UserEdit.tsx", "utf8"), /value=\{state.user.email\} readOnly/);
 });
 test("name required, surname optional, controls and combined length validated", () => {

@@ -24,7 +24,7 @@ function loadTsx(file: string): Record<string, unknown> {
 const { UserRegistrationForm } = loadTsx(resolve("src/features/student-registration/StudentRegistrationForm.tsx")) as { UserRegistrationForm: typeof import("../src/features/student-registration/StudentRegistrationForm.tsx").UserRegistrationForm };
 
 test("renders only documented required fields with associated labels and a synthetic submit", () => {
-  const output = renderToStaticMarkup(createElement(UserRegistrationForm, { submitSynthetic: async () => "confirmed" as const, onCancel: () => {} }));
+  const output = renderToStaticMarkup(createElement(UserRegistrationForm, { gateway: {data:async()=> 'confirmed' as const,photo:async()=>({state:'confirmed' as const,storage:'confirmed' as const,association:'confirmed' as const,availability:'available' as const,previous:'unknown' as const}),invitation:async()=> 'confirmed' as const,canInvite:()=>true},onComplete:()=>{}, onCancel: () => {} }));
   assert.equal((output.match(/type="radio"/g) ?? []).length, 2);
   for (const name of ["firstName", "lastName", "email"]) assert.ok(output.includes(`name="${name}"`));
   assert.equal((output.match(/required=""/g) ?? []).length, 2);
@@ -124,7 +124,7 @@ for (const role of ["student", "administrator"] as const) test(`shared synthetic
 });
 
 test("valid draft enables Save and offers explicit cancel and mutually exclusive role choices", () => {
-  const output = renderToStaticMarkup(createElement(UserRegistrationForm, { onCancel: () => {}, submitSynthetic: async () => "confirmed" as const,
+  const output = renderToStaticMarkup(createElement(UserRegistrationForm, { onCancel: () => {}, gateway: {data:async()=> 'confirmed' as const,photo:async()=>({state:'confirmed' as const,storage:'confirmed' as const,association:'confirmed' as const,availability:'available' as const,previous:'unknown' as const}),invitation:async()=> 'confirmed' as const,canInvite:()=>true},onComplete:()=>{},
     initialValues: { firstName: "Aluno", lastName: "Fictício", email: fictionalStudent.email, role: "administrator" } }));
   assert.match(output, /<input[^>]*checked=""[^>]*value="administrator"/);
   const submit = output.match(/<button[^>]*type="submit"[^>]*>/)?.[0];

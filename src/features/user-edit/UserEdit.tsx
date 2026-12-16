@@ -1,3 +1,6 @@
+import { ResultFeedback, SimpleError } from '../user-feedback/ResultFeedback';
+import { needsDialog } from '../user-feedback/operations.ts';
+import { LoaderCircle } from 'lucide-react';
 import { useId, useState, useSyncExternalStore } from "react";
 import { Button, Dialog, Input, Radio, StatusBadge, Toast } from "@ftomoda/spectra-design-system";
 import { PageHeader } from "../../components/PageHeader";
@@ -13,8 +16,8 @@ const compactSnapshot = () => matchMedia(compactQuery).matches;
 const operationName: Record<EditOperation, string> = { save: "Salvar alterações", disable: "Desativar usuário", reactivate: "Reativar usuário", delete: "Excluir usuário" };
 const outcomeText = { confirmed: "Simulação concluída. Nenhuma operação real foi executada.", rejected: "Simulação rejeitada. Seus dados foram preservados.", failed: "Falha recuperável na simulação. Seus dados foram preservados para nova tentativa.", uncertain: "Resultado incerto. Não repita a operação. Reconciliação sintética necessária; nenhuma conclusão pode ser afirmada." };
 /** Isolated presentation; caller supplies synthetic context and explicit callbacks. */
-export function UserEdit({ user, context, callbacks }: { user: EditUser; context: EditContext; callbacks: SyntheticEditCallbacks }) {
-  const [controller] = useState(() => createEditController(user, context, callbacks));
+export function UserEdit({ user, context, callbacks, initialChanges }: { user: EditUser; context: EditContext; callbacks: SyntheticEditCallbacks;initialChanges?:Partial<import("./edit.ts").EditDraft> }) {
+  const [controller] = useState(() => {const next=createEditController(user,context,callbacks);if(initialChanges)next.change(initialChanges);return next;});
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   const compact = useSyncExternalStore(subscribeCompact, compactSnapshot, () => false);
   const feedbackRef = useEditFeedbackSpace(state.outcome === "confirmed");
@@ -28,7 +31,8 @@ export function UserEdit({ user, context, callbacks }: { user: EditUser; context
     <Input size={compact ? "md" : "lg"} label="Sobrenome (opcional)" name="lastName" value={state.draft.lastName} disabled={locked} onChange={event => controller.change({ lastName: event.target.value })} />
     <div><Input size={compact ? "md" : "lg"} label="E-mail — somente leitura" name="email" type="email" value={state.user.email} readOnly aria-describedby={`${id}-email-help`} />
     <p id={`${id}-email-help`} className="edit-help">Este endereço não pode ser alterado aqui. Você pode selecioná-lo e copiá-lo.</p></div>
-    <EditPhoto value={state.draft.photo} disabled={locked} onChange={photo => controller.change({ photo })} />
+    {state.user.photoKnowledge==='unknown' && <p role="status">Associação ou disponibilidade da fotografia não confirmada. A prévia anterior não comprova preservação.</p>}
+    <EditPhoto value={state.user.photoKnowledge==='unknown'&&state.draft.photo===state.user.photo?null:state.draft.photo} disabled={locked} onChange={photo => controller.change({ photo })} />
   </div>;
   const statusOperation = state.user.status === "active" ? "disable" : "reactivate";
   const statusReason = lifecycleBlock(state, context, statusOperation);
@@ -61,8 +65,11 @@ export function UserEdit({ user, context, callbacks }: { user: EditUser; context
     <PageHeader title="EDITAR USUÁRIO" />
     <p className="edit-help">{context.ownAccount ? "Contexto sintético: sua própria conta administrativa." : context.lastActiveAdministrator ? "Contexto sintético: último administrador ativo." : "Contexto sintético: edição de outro usuário."}</p>
     {state.processing && <p role="status">Processando: {operationName[state.processing]}. Apenas simulação…</p>}
-    {state.outcome && <Toast ref={feedbackRef} className={state.outcome === "confirmed" ? "edit-feedback" : undefined} variant={state.outcome === "confirmed" ? "success" : state.outcome === "uncertain" ? "warning" : "error"}
+    {state.outcome && !state.result && <Toast ref={feedbackRef} className={state.outcome === "confirmed" ? "edit-feedback" : undefined} variant={state.outcome === "confirmed" ? "success" : state.outcome === "uncertain" ? "warning" : "error"}
       title={state.operation ? operationName[state.operation] : "Simulação"} description={outcomeText[state.outcome]} showCloseButton={false} />}
+    {state.result && !needsDialog(state.result) && state.outcome!=='confirmed' && <SimpleError result={state.result}/>}
+    {state.result && locked && !state.resultOpen && <p role="alert">Há resultado pendente de reconciliação. Não repita as alterações.</p>}
+    {state.result && !state.resultOpen && <Button type="button" variant="tertiary" onClick={()=>controller.showResult()}>Consultar resultado por etapa</Button>}
     <form aria-label="Editar usuário — simulação" noValidate onSubmit={event => { event.preventDefault(); void controller.request("save"); }}>
       <div className="edit-grid">
         {!compact && <label className="edit-name-label" htmlFor={`${id}-name`}>Nome <span className="spectra-input__required" aria-hidden="true">*</span></label>}
@@ -76,9 +83,10 @@ export function UserEdit({ user, context, callbacks }: { user: EditUser; context
         </fieldset>
       </div>
       <div className="edit-actions"><Button size={compact ? "sm" : "md"} type="button" variant="tertiary" disabled={locked} onClick={() => controller.cancel()}>Cancelar</Button>
-        <Button size={compact ? "sm" : "md"} type="submit" disabled={!controller.saveEligible()}>Salvar</Button></div>
+        <Button size={compact ? "sm" : "md"} type="submit" disabled={!controller.saveEligible()} leadingIcon={state.processing==='save'?<LoaderCircle className="login-loader" aria-hidden="true"/>:undefined}>{state.processing==='save'?"Salvando...":"Salvar"}</Button></div>
       <p className="edit-help">{dirty ? "Há alterações cadastrais pendentes. Salve ou use Cancelar para descartá-las antes de executar ações de status ou exclusão." : "Nenhuma alteração cadastral pendente."}</p>
     </form>
+    {state.result && <ResultFeedback result={state.result} open={state.resultOpen} onAcknowledge={()=>controller.acknowledgeResult()}/>}
     <Dialog open={!!dialog} onOpenChange={open => { if (!open) controller.closeDialog(); }} title={dialogTitle} description={dialogDescription} closeLabel="Fechar confirmação"
       footer={<><Button type="button" variant="tertiary" onClick={() => controller.closeDialog()}>{dialog === "discard" ? "Continuar editando" : "Cancelar"}</Button>
         <Button type="button" variant={dialog === "delete" ? "destructive" : "primary"} onClick={() => { void controller.confirm(); }}>{dialog === "discard" ? "Descartar e voltar" : dialog === "delete" ? "Excluir usuário" : "Confirmar"}</Button></>} />
