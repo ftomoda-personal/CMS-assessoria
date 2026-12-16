@@ -81,3 +81,23 @@ main:has(> .user-edit) { min-width: 0; padding: var(--spacing-8) var(--spacing-1
 .edit-role { position: relative; }
 .edit-role > legend { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .edit-role-label { font-family: var(--typography-label-lg-font-family); font-size: var(--typography-label-lg-font-size); font-weight: var(--typography-label-lg-font-weight); line-height: var(--typography-label-lg-line-height); }
+
+/* AP-02/04/05: separate management from status, inputs and form actions. */
+.edit-management { margin-top: var(--spacing-8); justify-items: start; }
+.edit-management h2 { font: inherit; font-weight: var(--typography-label-lg-font-weight); margin: 0; }
+.edit-status-description { color: var(--color-content-foreground-muted); font-size: var(--typography-body-sm-font-size); }
+.edit-lifecycle-button { position: relative; }
+.edit-status .edit-lifecycle-button { padding-inline: 0; }
+.edit-lifecycle-button[aria-busy="true"] .spectra-button__label { visibility: hidden; }
+.edit-lifecycle-button[aria-busy="true"] .spectra-button__icon { position: absolute; inset: 0; display: grid; place-items: center; }
+.edit-lifecycle-button .login-loader { animation: edit-lifecycle-spin .8s linear infinite; }
+@keyframes edit-lifecycle-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .edit-lifecycle-button .login-loader { animation: none; } }
+.edit-confirmation .spectra-dialog__description { white-space: pre-line; }
+@media (max-width: 1063px) { .edit-management { margin-top: var(--spacing-6); } }
+@media (max-width: 600px) {
+ .edit-management { margin-top: var(--spacing-4); }
+ .edit-status-description { flex-basis: 100%; order: 3; }
+}
+
+.edit-lifecycle-result .spectra-dialog__title { white-space: normal; overflow-wrap: anywhere; }

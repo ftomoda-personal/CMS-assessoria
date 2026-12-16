@@ -1,3 +1,5 @@
+import { coherentFacts, contractBlock, confirmedLifecycle, unsavedManagement } from './lifecycle.ts';
+import type { LifecycleFacts, LifecycleAction, LifecycleOutcome, LifecycleReply } from './lifecycle.ts';
 import { canReturn, needsDialog, requiresReconciliation, simpleSuccess, untouchedPhoto } from '../user-feedback/operations.ts';
 import type { EditRequest, FormResult } from '../user-feedback/operations.ts';
 import type { AccountRole } from "../accounts/domain.ts";
@@ -9,24 +11,26 @@ export type LocalPhoto = File | string | null;
 export interface EditUser {
   readonly id: string; readonly firstName: string; readonly lastName: string;
   readonly email: string; readonly role: AccountRole; readonly status: string; readonly photo: LocalPhoto;
-  readonly pendingResult?: FormResult; readonly photoKnowledge?: "unknown";
+  readonly lifecycle?: LifecycleFacts; readonly pendingLifecycle?: {readonly operation:LifecycleAction;readonly outcome:'uncertain'}; readonly pendingResult?: FormResult; readonly photoKnowledge?: "unknown";
 }
 export interface EditDraft { readonly firstName: string; readonly lastName: string; readonly role: AccountRole; readonly photo: LocalPhoto }
-export type EditOperation = "save" | "disable" | "reactivate" | "delete";
-export type EditOutcome = "confirmed" | "rejected" | "failed" | "uncertain";
+export type EditOperation = "save" | "disable" | "reactivate" | "delete" | "cancel";
+export type EditOutcome = LifecycleOutcome;
 export type EditDialog = EditOperation | "discard" | null;
 /** Not an RPC contract. Photo stays local and email is deliberately absent. */
 export interface SyntheticEditCallbacks {
   save: (changes: EditRequest) => Promise<FormResult>;
-  disable: () => Promise<EditOutcome>;
-  reactivate: () => Promise<EditOutcome>;
-  delete: () => Promise<EditOutcome>;
+  disable: () => Promise<LifecycleReply | "confirmed">;
+  reactivate: () => Promise<LifecycleReply | "confirmed">;
+  delete: () => Promise<LifecycleReply | "confirmed">;
+  cancel?: () => Promise<LifecycleReply>;
+  rememberUser?: (user:EditUser) => void;
   onReturn: () => void;
   onConfirmed: (operation: EditOperation, user: EditUser) => void;
 }
 export interface EditSnapshot {
   readonly user: EditUser; readonly draft: EditDraft; readonly dialog: EditDialog;
-  readonly result:FormResult|null; readonly resultOpen:boolean;
+  readonly lifecycleResultOpen:boolean; readonly result:FormResult|null; readonly resultOpen:boolean;
   readonly processing: EditOperation | null; readonly outcome: EditOutcome | null; readonly operation: EditOperation | null;
 }
 const toDraft = (user: EditUser): EditDraft => ({ firstName: user.firstName, lastName: user.lastName, role: user.role, photo: user.photo });
@@ -38,33 +42,29 @@ export function editDirty(user: EditUser, draft: EditDraft): boolean {
 }
 export function editBlocked(state: EditSnapshot): boolean { return !!state.processing || state.resultOpen || state.operation === "save" && state.outcome === "confirmed" || state.outcome === "uncertain" || !!state.result && requiresReconciliation(state.result); }
 export function roleBlock(user: EditUser, context: EditContext): string | null {
+  if(user.status!=="active"||coherentFacts(user)?.roleEditable!==true)return "A função não pode ser alterada nesta situação.";
   return context.ownAccount ? "Você não pode alterar a própria função."
     : context.lastActiveAdministrator && user.role === "administrator" && user.status === "active" ? "A função do último administrador ativo deve ser preservada." : null;
 }
 export function lifecycleBlock(state: EditSnapshot, context: EditContext, operation: Exclude<EditOperation, "save">): string | null {
   if (editBlocked(state)) return "Há uma operação em processamento ou com resultado incerto. Aguarde reconciliação.";
-  if (editDirty(state.user, state.draft)) return "Salve ou descarte as alterações cadastrais antes desta ação.";
-  if (context.ownAccount) return "Você não pode desativar ou excluir a própria conta.";
+  if (editDirty(state.user, state.draft)) return unsavedManagement;
+  if (context.ownAccount) return "Você não pode gerenciar o acesso ou encerrar a própria conta.";
   if (context.lastActiveAdministrator && state.user.role === "administrator" && state.user.status === "active") return "O último administrador ativo deve ser preservado.";
-  if (state.user.status === "pending_invitation") return "Aguardando convite e criação de senha. Reativação manual e exclusão direta indisponíveis.";
-  if (!["active", "disabled"].includes(state.user.status)) return "Estado desconhecido: ações de ciclo de vida indisponíveis.";
-  if (operation === "disable" && state.user.status !== "active") return "Somente contas ativas podem ser desativadas.";
-  if (operation === "reactivate" && state.user.status !== "disabled") return "Somente contas desativadas administrativamente podem ser reativadas.";
-  if (operation === "delete" && state.user.status !== "disabled") return "Desative a conta antes de excluir. Contas ativas não podem ser excluídas.";
-  return null;
+  return contractBlock(state.user,operation);
 }
 export function createEditController(initial: EditUser, context: EditContext, callbacks: SyntheticEditCallbacks) {
-  let state: EditSnapshot = { user: { ...initial }, draft: toDraft(initial), dialog: null, processing: null, outcome: null, operation: null, result:initial.pendingResult??null, resultOpen:false };
+  let state: EditSnapshot = { user: { ...initial }, draft: toDraft(initial), dialog: null, processing: null, outcome: initial.pendingLifecycle?"uncertain":null, operation:initial.pendingLifecycle?.operation??null, lifecycleResultOpen:false, result:initial.pendingResult??null, resultOpen:false };
   const listeners = new Set<() => void>();
   const set = (patch: Partial<EditSnapshot>) => { state = { ...state, ...patch }; listeners.forEach(notify => notify()); };
   function saveEligible() {
-    return !editBlocked(state) && editDirty(state.user, state.draft) && !Object.keys(validateEdit(state.user, state.draft).errors).length
+    return profileEditable(state.user) && !editBlocked(state) && editDirty(state.user, state.draft) && !Object.keys(validateEdit(state.user, state.draft).errors).length
       && !(state.draft.role !== state.user.role && roleBlock(state.user, context));
   }
   async function execute(operation: EditOperation) {
     if (operation === "save" ? !saveEligible() : lifecycleBlock(state, context, operation)) return;
     const draft = state.draft;
-    set({ dialog: null, processing: operation, outcome: null, operation, result:null });
+    set({ dialog: null, processing: operation, outcome: null, operation, result:operation==='save'?null:state.result, lifecycleResultOpen:false });
     if(operation==='save'){
       const dataChanged=state.user.firstName.trim()!==draft.firstName.trim()||state.user.lastName.trim()!==draft.lastName.trim()||state.user.role!==draft.role;
       const photo=draft.photo===state.user.photo?{kind:'keep' as const}:draft.photo===null?{kind:'remove' as const}:draft.photo instanceof File?{kind:'replace' as const,file:draft.photo}:null;
@@ -79,24 +79,25 @@ export function createEditController(initial: EditUser, context: EditContext, ca
       if(simpleSuccess(result)){set({draft:toDraft(nextUser)});callbacks.onConfirmed(operation,nextUser);}
       return;
     }
-    let outcome: EditOutcome;
-    try {
-      const result = await callbacks[operation]();
-      outcome = ["confirmed", "rejected", "failed", "uncertain"].includes(result) ? result : "uncertain";
-    } catch { outcome = "uncertain"; }
-    if (outcome !== "confirmed") { set({ processing: null, outcome }); return; }
-    const user = operation === "disable" ? { ...state.user, status: "disabled" }
-      : operation === "reactivate" ? { ...state.user, status: "active" } : state.user;
-    set({ user, draft: toDraft(user), processing: null, outcome });
-    callbacks.onConfirmed(operation, user);
+    let reply:LifecycleReply|"confirmed";
+    try {const call=callbacks[operation];reply=call?await call():"blocked";}catch {reply="uncertain";}
+    const confirmed=typeof reply==='object'&&reply!==null&&reply.kind==='confirmed'&&confirmedLifecycle(state.user,operation,reply.user);
+    const outcome:EditOutcome=confirmed?'confirmed':typeof reply==='string'&&['failed','rejected','conflict','blocked'].includes(reply)?reply as EditOutcome:'uncertain';
+    const user:EditUser=confirmed&&typeof reply==='object'?{...reply.user,pendingLifecycle:undefined}:outcome==='uncertain'?{...state.user,pendingLifecycle:{operation,outcome:'uncertain'}}:state.user;
+    // Parent-owned memory survives editor unmounts. No storage or operational evidence is manufactured.
+    callbacks.rememberUser?.(user);
+    set({user,draft:toDraft(user),processing:null,outcome,lifecycleResultOpen:outcome==='uncertain'});
+    if(confirmed)callbacks.onConfirmed(operation,user);
   }
   return {
+    closeLifecycleResult(){if(!state.processing)set({lifecycleResultOpen:false});},
+    showLifecycleResult(){if(state.user.pendingLifecycle)set({lifecycleResultOpen:true});},
     showResult(){if(state.result&&!state.processing)set({resultOpen:true});},
     acknowledgeResult(){if(!state.resultOpen||!state.result)return;const result=state.result;set({resultOpen:false});if(canReturn(result))callbacks.onConfirmed('save',state.user);},
     getSnapshot: () => state,
     subscribe(notify: () => void) { listeners.add(notify); return () => { listeners.delete(notify); }; },
     change(patch: Partial<EditDraft>) {
-      if (editBlocked(state) || state.dialog) return;
+      if (editBlocked(state) || state.dialog || !profileEditable(state.user)) return;
       if (patch.role && patch.role !== state.user.role && roleBlock(state.user, context)) return;
       set({ draft: { ...state.draft, ...patch }, outcome: null });
     },
@@ -110,7 +111,9 @@ export function createEditController(initial: EditUser, context: EditContext, ca
       set({ dialog: operation });
     },
     cancel() {
-      if (editBlocked(state) || state.dialog) return;
+      if (state.processing || state.dialog) return;
+      if(state.user.pendingLifecycle){callbacks.onReturn();return;}
+      if(editBlocked(state))return;
       if (editDirty(state.user, state.draft)) set({ dialog: "discard" }); else callbacks.onReturn();
     },
     closeDialog() { if (!editBlocked(state)) set({ dialog: null }); },
@@ -122,3 +125,5 @@ export function createEditController(initial: EditUser, context: EditContext, ca
     },
   };
 }
+
+export function profileEditable(user:EditUser):boolean {return ["active","disabled","pending_invitation"].includes(user.status)&&(!user.lifecycle||coherentFacts(user)?.profileEditable===true);}

@@ -1,3 +1,4 @@
+import { syntheticUser, syntheticTransition } from './browser/ap02-data.ts';
 import { runForm } from '../src/features/user-feedback/operations.ts';
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -9,9 +10,10 @@ import type { EditContext, EditOutcome, EditUser, SyntheticEditCallbacks } from 
 import { validatePreviewPhoto } from "../src/features/student-registration/photo.ts";
 const user: EditUser = { id: "fictional", firstName: "João Pedro", lastName: "da Conceição", email: "joao@example.invalid", role: "student", status: "active", photo: null };
 function setup(patch: Partial<EditUser> = {}, context: EditContext = { ownAccount: false, lastActiveAdministrator: false }, driver?: () => Promise<EditOutcome>) {
+  let current:EditUser={...syntheticUser(patch.status??user.status),...user,...patch};
   const calls: unknown[] = [], completed: unknown[] = []; let returned = 0;
-  const callbacks: SyntheticEditCallbacks = { save: async payload => { calls.push(payload); return runForm('edit',payload,{data:async()=>{const v=driver?await driver():'confirmed';return v==='rejected'?'blocked':v==='unknown' as EditOutcome?'uncertain':v;},photo:async()=>({state:'confirmed',storage:payload.photo.kind==='remove'?'unchanged':'confirmed',association:'confirmed',availability:payload.photo.kind==='remove'?'unavailable':'available',previous:'unknown'}),invitation:async()=> 'not-started',canInvite:()=>false}); }, disable: async () => { calls.push("disable"); return driver ? driver() : "confirmed"; }, reactivate: async () => { calls.push("reactivate"); return driver ? driver() : "confirmed"; }, delete: async () => { calls.push("delete"); return driver ? driver() : "confirmed"; }, onReturn: () => { returned++; }, onConfirmed: (op, value) => completed.push([op, value]) };
-  const c = createEditController({ ...user, ...patch }, context, callbacks);
+  const callbacks: SyntheticEditCallbacks = { save: async payload => { calls.push(payload); return runForm('edit',payload,{data:async()=>{const v=driver?await driver():'confirmed';return v==='rejected'?'blocked':v==='unknown' as EditOutcome?'uncertain':v;},photo:async()=>({state:'confirmed',storage:payload.photo.kind==='remove'?'unchanged':'confirmed',association:'confirmed',availability:payload.photo.kind==='remove'?'unavailable':'available',previous:'unknown'}),invitation:async()=> 'not-started',canInvite:()=>false}); }, disable: async () => { calls.push("disable"); const outcome=driver?await driver():"confirmed";return outcome==="confirmed"?syntheticTransition(current,"disable"):outcome; }, reactivate: async () => { calls.push("reactivate"); const outcome=driver?await driver():"confirmed";return outcome==="confirmed"?syntheticTransition(current,"reactivate"):outcome; }, delete: async () => { calls.push("delete"); const outcome=driver?await driver():"confirmed";return outcome==="confirmed"?syntheticTransition(current,"delete"):outcome; }, onReturn: () => { returned++; }, rememberUser:next=>{current=next;}, onConfirmed: (op, value) => completed.push([op, value]) };
+  const c = createEditController(current, context, callbacks);
   return { c, calls, completed, returned: () => returned };
 }
 test("email immutable: update payload preserves separate names and photo intent", async () => {
@@ -52,7 +54,7 @@ test("pending and unknown never reactivate, disable or delete, preserve original
 test("lifecycle actions require confirmation and are independent of save", async () => {
   const { c, calls } = setup(); await c.request("delete"); assert.equal(c.getSnapshot().dialog, null);
   await c.request("disable"); assert.equal(calls.length, 0); await c.confirm(); assert.equal(c.getSnapshot().user.status, "disabled");
-  await c.request("reactivate"); await c.confirm(); assert.equal(c.getSnapshot().user.status, "active"); assert.deepEqual(calls, ["disable", "reactivate"]);
+  await c.request("reactivate"); await c.confirm(); assert.equal(c.getSnapshot().user.status, "disabled"); assert.equal(c.getSnapshot().user.lifecycle?.reactivation,"pending"); assert.deepEqual(calls, ["disable", "reactivate"]);
 });
 test("disabled deletion has its own callback", async () => {
   const { c, calls, completed } = setup({ status: "disabled" }); await c.request("delete"); assert.equal(c.getSnapshot().dialog, "delete"); await c.confirm(); assert.deepEqual(calls, ["delete"]); assert.equal(completed.length, 1);
