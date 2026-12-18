@@ -1,3 +1,5 @@
+import {InvitationActions,InvitationFeedback} from './InvitationManagement';
+import {invitationDescription,invitationFacts,invitationPending} from './invitation.ts';
 import { actionApplicable, coherentFacts, managementAction, statusDescription, lifecycleDialog, lifecycleSuccess } from './lifecycle.ts';
 import { SuccessToast } from '../user-feedback/SuccessToast';
 import { ResultFeedback, SimpleError } from '../user-feedback/ResultFeedback';
@@ -23,7 +25,7 @@ export function UserEdit({ user, context, callbacks, initialChanges }: { user: E
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   const compact = useSyncExternalStore(subscribeCompact, compactSnapshot, () => false);
   const id = useId(), locked = editBlocked(state) || !profileEditable(state.user), dirty = editDirty(state.user, state.draft);
-  const validation = validateEdit(state.user, state.draft), status = userStatus(coherentFacts(state.user)?state.user.status:undefined);
+  const validation = validateEdit(state.user, state.draft), status = userStatus(coherentFacts(state.user)&&(!state.user.invitation||invitationFacts(state.user))?state.user.status:undefined);
   const roleReason = roleBlock(state.user, context);
   const fields = <div className="edit-fields" key="fields">
     <div><Input id={`${id}-name`} showLabel={compact} size={compact ? "md" : "lg"} label="Nome" name="firstName" required value={state.draft.firstName} disabled={locked} validationState={validation.errors.firstName ? "error" : "default"}
@@ -47,8 +49,9 @@ export function UserEdit({ user, context, callbacks, initialChanges }: { user: E
   const statusPanel = <section className="edit-status edit-panel" aria-label="Estado da conta" key="status">
     <div className="edit-status-heading">
       <div className="edit-status-line"><span>Status:</span><StatusBadge variant={status.variant}>{status.label}</StatusBadge></div>
-      <p className="edit-status-description" id={`${id}-state-help`}>{statusDescription(state.user)}</p>
+      <p className="edit-status-description" id={`${id}-state-help`}>{state.user.invitation?invitationDescription(state.user):statusDescription(state.user)}</p>
       {statusOperation&&actionButton(statusOperation,statusReason)}
+      {state.user.invitation&&<InvitationActions state={state} controller={controller}/>}
     </div>
     {statusOperation&&statusReason&&<p className="edit-help" id={`${id}-${statusOperation}-help`}>{statusReason}</p>}
   </section>;
@@ -70,6 +73,7 @@ export function UserEdit({ user, context, callbacks, initialChanges }: { user: E
     {state.processing && <p role="status">Processando: {operationName[state.processing]}. Apenas simulação…</p>}
     {state.outcome==='confirmed'&&state.operation&&state.operation!=='save'&&dismissed!==`${state.operation}-${state.user.lifecycle?.version}`&&<SuccessToast key={`${state.operation}-${state.user.lifecycle?.version}`} title={lifecycleSuccess[state.operation].title} message={lifecycleSuccess[state.operation].description} onDismiss={()=>setDismissed(`${state.operation}-${state.user.lifecycle?.version}`)}/>}
     {state.outcome&&state.outcome!=='confirmed'&&state.outcome!=='uncertain'&&state.operation!=='save'&&dismissed!==state.outcome&&<Toast variant="error" title={state.outcome==='conflict'?'A situação do usuário mudou.':'Não foi possível concluir a operação.'} description={outcomeText[state.outcome]} onDismiss={()=>setDismissed(state.outcome)}/>}
+    {state.user.invitation&&<InvitationFeedback state={state} controller={controller}/>}
     {state.user.pendingLifecycle&&<div role="alert"><p>O resultado desta operação precisa ser verificado antes de uma nova tentativa.</p><Button variant="tertiary" onClick={()=>controller.showLifecycleResult()}>Consultar operação pendente</Button></div>}
     {state.result && state.operation==='save' && !needsDialog(state.result) && state.outcome!=='confirmed' && <SimpleError result={state.result}/>}
     {state.result && locked && !state.resultOpen && <p role="alert">Há resultado pendente de reconciliação. Não repita as alterações.</p>}
@@ -87,7 +91,7 @@ export function UserEdit({ user, context, callbacks, initialChanges }: { user: E
         </fieldset>
       </div>
       {managementPanel}
-      <div className="edit-actions"><Button size={compact ? "sm" : "md"} type="button" variant="tertiary" disabled={!!state.processing || locked&&!state.user.pendingLifecycle} onClick={() => controller.cancel()}>Cancelar</Button>
+      <div className="edit-actions"><Button size={compact ? "sm" : "md"} type="button" variant="tertiary" disabled={!!state.processing || locked&&!state.user.pendingLifecycle&&!invitationPending(state.user)} onClick={() => controller.cancel()}>Cancelar</Button>
         <Button size={compact ? "sm" : "md"} type="submit" disabled={!controller.saveEligible()} leadingIcon={state.processing==='save'?<LoaderCircle className="login-loader" aria-hidden="true"/>:undefined}>{state.processing==='save'?"Salvando...":"Salvar"}</Button></div>
       <p className="edit-help">{dirty ? "Há alterações cadastrais pendentes. Salve ou use Cancelar para descartá-las antes de executar ações de gerenciamento." : "Nenhuma alteração cadastral pendente."}</p>
     </form>

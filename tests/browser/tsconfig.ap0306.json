@@ -1,0 +1,1 @@
+{"extends":"../../tsconfig.app.json","compilerOptions":{"types":["node","vite/client"]},"include":["../../src/features/user-edit/**/*.ts","../../src/features/user-edit/**/*.tsx","../../src/features/invitation-completion/**/*.ts","../../src/features/invitation-completion/**/*.tsx","ap0306-data.ts","ap0306-fixture.tsx","../ap0306.test.ts"]}

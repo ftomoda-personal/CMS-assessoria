@@ -1,0 +1,23 @@
+/* Scoped to initial invitation completion; login/recovery retain their defaults. */
+.invitation-completion[data-theme="light"] { color-scheme: light; }
+.invitation-completion .login-card { background: var(--color-foundation-background); }
+.invitation-completion form { display: grid; gap: var(--spacing-4); }
+.invitation-completion .invitation-requirements { margin-top: var(--spacing-3); }
+.invitation-completion .invitation-requirements li { color: var(--color-content-foreground-muted); align-items: center; }
+.invitation-completion .invitation-requirements svg { margin: 0; color: var(--color-semantics-error); }
+.invitation-completion .invitation-requirements [data-met="true"] svg { color: var(--color-semantics-success); }
+.invitation-submit { position: relative; width: 100%; }
+.invitation-submit[aria-busy="true"] .spectra-button__label { visibility: hidden; }
+.invitation-submit[aria-busy="true"] .spectra-button__icon { position: absolute; inset: 0; display: grid; place-items: center; }
+.invitation-result-dialog .spectra-dialog__title { white-space: normal; overflow-wrap: anywhere; }
+.invitation-email { max-width: 600px; padding: var(--spacing-4); margin: var(--spacing-8) auto; border: var(--stroke-default) solid var(--color-foundation-border); border-radius: var(--radius-md); color: var(--color-content-foreground); background: var(--color-foundation-background); overflow-wrap: anywhere; }
+.invitation-email h1,.invitation-email h2 { font-family: var(--font-family-heading); }
+.invitation-destination { position: relative; min-width: 0; padding: var(--spacing-8) var(--spacing-12); padding-top: calc(var(--spacing-8) + var(--spacing-16)); background: var(--color-foundation-background); color: var(--color-content-foreground); min-height: 100svh; }
+.invitation-destination > .edit-feedback { position: absolute; top: var(--spacing-4); right: var(--spacing-12); width: 484px; max-width: calc(100% - 2 * var(--spacing-12)); z-index: 2; }
+@media (max-width: 1063px) { .invitation-destination { padding-inline: var(--spacing-6); } .invitation-destination > .edit-feedback { right: var(--spacing-6); max-width: calc(100% - 2 * var(--spacing-6)); } }
+@media (max-width: 600px) { .invitation-destination { padding-inline: var(--spacing-4); padding-top: calc(var(--spacing-4) + var(--spacing-16)); } .invitation-destination > .edit-feedback { left: var(--spacing-4); right: var(--spacing-4); width: auto; max-width: none; } }
+/* D01: the email has no login-card margin reset; match the approved top-aligned brand. */
+.invitation-email .login-brand h1 { margin: 0; }
+.invitation-email .login-brand p { margin: var(--spacing-2) 0 0; }
+/* E08: viewport framing must not follow the form's validation-driven height. */
+.invitation-completion::before { position: fixed; }

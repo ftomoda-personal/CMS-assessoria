@@ -653,3 +653,16 @@ AP_02_04_05_HUMAN_REVIEW = PASS: A 8/8, B 8/8, C 7/7, D 10/10, E 9/9; total 42/4
 Reenvio após falha confirmada, feedback após falha recorrente e alternativas de nova tentativa/cancelamento são proposta não aprovada para AP-03; bloqueio em indeterminação preservado. Nenhum limite de tentativas ou regra nova estabelecido. Comprovação administrativa global de admissão após reativação segue dependente da integração operacional futura; estado conservador Inativo/pendência mantido.
 
 Um único commit local seletivo dos 15 caminhos/hunks autorizado; resultado/hash/tree/parent na evidência exclusiva externa indicada no relatório. R2/exclusões, 244 originais, migrations/proteções e bloqueios operacionais preservados; HISTORICAL_WORKTREE_INTEGRITY NOT_VERIFIABLE. Sem push, deploy, integração, AP-03/06/07. Aguardar autorização expressa para push.
+
+
+## AP-03 e AP-06 — implementação sintética e validação local (2026-12-18)
+
+AP_03_IMPLEMENTATION = IMPLEMENTED_SYNTHETIC
+
+AP_06_IMPLEMENTATION = IMPLEMENTED_SYNTHETIC
+
+AP_03_06_LOCAL_VALIDATION = PASS
+
+Figma humano: CLOSED_PASS, 42/42; UX-01 a UX-32 aprovadas. React: 54 testes novos e 148 regressões PASS (202/202), zero falhas/skips; Chrome local 151 verificações PASS, desktop/tablet/mobile em Light/Dark. Typechecks geral/estrito e whitespace aprovados; lint mantém dois avisos históricos. Validação humana no navegador e versionamento ainda pendentes. AP-01 e AP-02/04/05 preservados.
+
+Relatório e inventário: [AP-03 e AP-06](ap03-ap06-invitation-management-and-completion.md). Reconciliação, política efetiva de senha, continuidade durável e comprovação global de admissão após reativação continuam dependências operacionais. Sem integração, qualificações dinâmicas, staging, commit ou push. Qualificação integrada 0/21 NOT_EXECUTED; ACCESS_LOCAL_QUALIFICATION = BLOCKED; preparação integrada e L-02F suspensas. HISTORICAL_WORKTREE_INTEGRITY = NOT_VERIFIABLE.

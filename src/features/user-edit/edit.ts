@@ -1,3 +1,5 @@
+import {invitationBlock,invitationPending,validInvitationObservation} from './invitation.ts';
+import type {InvitationAction,InvitationFacts,InvitationReply,InvitationFeedback} from './invitation.ts';
 import { coherentFacts, contractBlock, confirmedLifecycle, unsavedManagement } from './lifecycle.ts';
 import type { LifecycleFacts, LifecycleAction, LifecycleOutcome, LifecycleReply } from './lifecycle.ts';
 import { canReturn, needsDialog, requiresReconciliation, simpleSuccess, untouchedPhoto } from '../user-feedback/operations.ts';
@@ -11,7 +13,7 @@ export type LocalPhoto = File | string | null;
 export interface EditUser {
   readonly id: string; readonly firstName: string; readonly lastName: string;
   readonly email: string; readonly role: AccountRole; readonly status: string; readonly photo: LocalPhoto;
-  readonly lifecycle?: LifecycleFacts; readonly pendingLifecycle?: {readonly operation:LifecycleAction;readonly outcome:'uncertain'}; readonly pendingResult?: FormResult; readonly photoKnowledge?: "unknown";
+  readonly invitation?:InvitationFacts; readonly pendingInvitation?:boolean; readonly lifecycle?: LifecycleFacts; readonly pendingLifecycle?: {readonly operation:LifecycleAction;readonly outcome:'uncertain'}; readonly pendingResult?: FormResult; readonly photoKnowledge?: "unknown";
 }
 export interface EditDraft { readonly firstName: string; readonly lastName: string; readonly role: AccountRole; readonly photo: LocalPhoto }
 export type EditOperation = "save" | "disable" | "reactivate" | "delete" | "cancel";
@@ -19,6 +21,7 @@ export type EditOutcome = LifecycleOutcome;
 export type EditDialog = EditOperation | "discard" | null;
 /** Not an RPC contract. Photo stays local and email is deliberately absent. */
 export interface SyntheticEditCallbacks {
+  invitation?:Readonly<Record<InvitationAction,()=>Promise<InvitationReply>>>;
   save: (changes: EditRequest) => Promise<FormResult>;
   disable: () => Promise<LifecycleReply | "confirmed">;
   reactivate: () => Promise<LifecycleReply | "confirmed">;
@@ -29,6 +32,7 @@ export interface SyntheticEditCallbacks {
   onConfirmed: (operation: EditOperation, user: EditUser) => void;
 }
 export interface EditSnapshot {
+  readonly invitationProcessing:InvitationAction|null;readonly invitationConfirm:boolean;readonly invitationDialog:'recurring'|'uncertain'|null;readonly invitationFeedback:InvitationFeedback|null;readonly invitationSerial:number;
   readonly user: EditUser; readonly draft: EditDraft; readonly dialog: EditDialog;
   readonly lifecycleResultOpen:boolean; readonly result:FormResult|null; readonly resultOpen:boolean;
   readonly processing: EditOperation | null; readonly outcome: EditOutcome | null; readonly operation: EditOperation | null;
@@ -40,7 +44,7 @@ export function validateEdit(user: EditUser, draft: EditDraft) {
 export function editDirty(user: EditUser, draft: EditDraft): boolean {
   return user.firstName !== draft.firstName || user.lastName !== draft.lastName || user.role !== draft.role || user.photo !== draft.photo;
 }
-export function editBlocked(state: EditSnapshot): boolean { return !!state.processing || state.resultOpen || state.operation === "save" && state.outcome === "confirmed" || state.outcome === "uncertain" || !!state.result && requiresReconciliation(state.result); }
+export function editBlocked(state: EditSnapshot): boolean { return !!state.invitationProcessing || state.invitationConfirm || !!state.invitationDialog || invitationPending(state.user) || !!state.processing || state.resultOpen || state.operation === "save" && state.outcome === "confirmed" || state.outcome === "uncertain" || !!state.result && requiresReconciliation(state.result); }
 export function roleBlock(user: EditUser, context: EditContext): string | null {
   if(user.status!=="active"||coherentFacts(user)?.roleEditable!==true)return "A função não pode ser alterada nesta situação.";
   return context.ownAccount ? "Você não pode alterar a própria função."
@@ -54,7 +58,7 @@ export function lifecycleBlock(state: EditSnapshot, context: EditContext, operat
   return contractBlock(state.user,operation);
 }
 export function createEditController(initial: EditUser, context: EditContext, callbacks: SyntheticEditCallbacks) {
-  let state: EditSnapshot = { user: { ...initial }, draft: toDraft(initial), dialog: null, processing: null, outcome: initial.pendingLifecycle?"uncertain":null, operation:initial.pendingLifecycle?.operation??null, lifecycleResultOpen:false, result:initial.pendingResult??null, resultOpen:false };
+  let state: EditSnapshot = { invitationProcessing:null,invitationConfirm:false,invitationDialog:null,invitationFeedback:null,invitationSerial:0,user: { ...initial }, draft: toDraft(initial), dialog: null, processing: null, outcome: initial.pendingLifecycle?"uncertain":null, operation:initial.pendingLifecycle?.operation??null, lifecycleResultOpen:false, result:initial.pendingResult??null, resultOpen:false };
   const listeners = new Set<() => void>();
   const set = (patch: Partial<EditSnapshot>) => { state = { ...state, ...patch }; listeners.forEach(notify => notify()); };
   function saveEligible() {
@@ -89,7 +93,26 @@ export function createEditController(initial: EditUser, context: EditContext, ca
     set({user,draft:toDraft(user),processing:null,outcome,lifecycleResultOpen:outcome==='uncertain'});
     if(confirmed)callbacks.onConfirmed(operation,user);
   }
+  async function executeInvitation(action:InvitationAction){
+    if(invitationBlock(state,context,action,!!callbacks.invitation)||state.invitationConfirm)return;
+    const before=state.user;set({invitationProcessing:action,invitationFeedback:null});
+    let reply:InvitationReply;try{reply=await callbacks.invitation![action]();}catch{reply={kind:action==='verify'?'query-failed':'uncertain'};}
+    let user=before,feedback:InvitationFeedback='uncertain';
+    if(reply?.kind==='observed'&&validInvitationObservation(before,reply.user,action)){
+      user={...reply.user,pendingInvitation:undefined};const f=user.invitation!;
+      feedback=f.state==='accepted'?'accepted':f.state==='failed'?(f.confirmedFailures>=2&&action==='resend'?'recurring':'failed'):f.state==='partial'?'partial':'uncertain';
+    }else if(reply&&['blocked','conflict','query-failed','inconclusive'].includes(reply.kind)){feedback=reply.kind as InvitationFeedback;}
+    if(action==='resend'&&['query-failed','inconclusive'].includes(feedback))feedback='uncertain';
+    if(['uncertain','partial'].includes(feedback))user={...user,pendingInvitation:true};
+    callbacks.rememberUser?.(user);
+    set({user,invitationProcessing:null,invitationFeedback:feedback,invitationSerial:state.invitationSerial+1,invitationDialog:feedback==='recurring'?'recurring':feedback==='uncertain'?'uncertain':null});
+  }
   return {
+    invitationReason(action:InvitationAction){return invitationBlock(state,context,action,!!callbacks.invitation);},
+    async requestInvitation(action:InvitationAction){if(state.invitationConfirm||invitationBlock(state,context,action,!!callbacks.invitation))return;if(action==='resend')set({invitationConfirm:true});else await executeInvitation(action);},
+    closeInvitation(){if(!state.invitationProcessing)set({invitationConfirm:false,invitationDialog:null});},
+    async confirmInvitation(){if(!state.invitationConfirm||state.invitationProcessing)return;set({invitationConfirm:false});await executeInvitation('resend');},
+    showInvitationResult(){if(invitationPending(state.user)&&!state.invitationProcessing)set({invitationDialog:'uncertain'});},
     closeLifecycleResult(){if(!state.processing)set({lifecycleResultOpen:false});},
     showLifecycleResult(){if(state.user.pendingLifecycle)set({lifecycleResultOpen:true});},
     showResult(){if(state.result&&!state.processing)set({resultOpen:true});},
@@ -111,8 +134,8 @@ export function createEditController(initial: EditUser, context: EditContext, ca
       set({ dialog: operation });
     },
     cancel() {
-      if (state.processing || state.dialog) return;
-      if(state.user.pendingLifecycle){callbacks.onReturn();return;}
+      if (state.processing || state.dialog || state.invitationProcessing || state.invitationConfirm || state.invitationDialog) return;
+      if(state.user.pendingLifecycle||invitationPending(state.user)){callbacks.onReturn();return;}
       if(editBlocked(state))return;
       if (editDirty(state.user, state.draft)) set({ dialog: "discard" }); else callbacks.onReturn();
     },

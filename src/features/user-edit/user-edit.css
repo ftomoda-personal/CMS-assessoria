@@ -101,3 +101,5 @@ main:has(> .user-edit) { min-width: 0; padding: var(--spacing-8) var(--spacing-1
 }
 
 .edit-lifecycle-result .spectra-dialog__title { white-space: normal; overflow-wrap: anywhere; }
+.edit-invitation-meta { align-self: stretch; }
+@media (max-width: 600px) { .edit-invitation-action { order: 1; } .edit-invitation-meta { flex-basis: 100%; order: 4; } }
