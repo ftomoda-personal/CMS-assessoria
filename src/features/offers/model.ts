@@ -17,6 +17,7 @@ export interface Offer {
   readonly subtitle?: string;
   readonly description: string;
   readonly coupon?: string;
+  readonly destinationUrl?: string;
   readonly startsOn?: CalendarDate;
   readonly expiresOn?: CalendarDate;
   readonly status: OfferStatus;

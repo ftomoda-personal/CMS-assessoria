@@ -53,7 +53,7 @@ function snapshot(result: OfferWriteResult) {
 test("incomplete Draft with nullable Partner uses explicit false and database-generated UUID", async () => {
   const f = fixture(); const value = snapshot(await f.repo.save(content, { id: null, publish: false }));
   assert.equal(value.id, id); assert.equal(value.partnerId, undefined); assert.equal(value.status, "draft");
-  assert.deepEqual(f.writes()[0].body, { p_id: null, p_partner_id: null, p_title: "", p_subtitle: null, p_description: "", p_publication_mode: "now", p_has_coupon: false, p_coupon: null, p_has_expiration: false, p_starts_on: null, p_expires_on: null, p_publish: false });
+  assert.deepEqual(f.writes()[0].body, { p_id: null, p_partner_id: null, p_title: "", p_subtitle: null, p_description: "", p_publication_mode: "now", p_has_coupon: false, p_coupon: null, p_destination_url: null, p_has_expiration: false, p_starts_on: null, p_expires_on: null, p_publish: false });
   assert.match(f.writes()[0].url.pathname, /save_offer$/);
 });
 

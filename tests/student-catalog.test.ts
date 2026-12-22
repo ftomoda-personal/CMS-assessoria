@@ -19,7 +19,7 @@ function loadTsx(file: string): Record<string, unknown> {
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   const module = { exports: {} };
   const localRequire = (name: string) => name === "@ftomoda/spectra-design-system" ? spectra : name.endsWith(".css") ? {} : name.startsWith(".")
-    ? loadTsx(resolve(dirname(file), name + ".tsx")) : require(name);
+    ? name.endsWith(".ts") ? require(resolve(dirname(file), name)) : loadTsx(resolve(dirname(file), name + ".tsx")) : require(name);
   new Function("require", "module", "exports", code)(localRequire, module, module.exports);
   return module.exports;
 }
@@ -65,7 +65,7 @@ test("loading, error, unavailable and empty are distinct, omit stale items and r
   for (const [state, message, role] of [
     [{ kind: "loading" }, "Carregando ofertas", "status"],
     [{ kind: "error" }, "Não foi possível carregar", "alert"],
-    [{ kind: "unavailable" }, "Catálogo indisponível", "status"],
+    [{ kind: "unavailable" }, "Acesso indisponível", "status"],
     [{ kind: "ready", offers: [] }, "Nenhuma oferta disponível", "status"],
   ] as const) {
     const output = html(state);
@@ -75,11 +75,11 @@ test("loading, error, unavailable and empty are distinct, omit stale items and r
   }
 });
 
-test("content is escaped and read-only, headings label cards and long text is retained", () => {
+test("content is escaped and read-only, headings identify cards and long text is retained", () => {
   const output = html({ kind: "ready", offers: [{ ...catalogOffers[0], title: "<script>unsafe</script>", description: "Texto longo ".repeat(200) }] });
   assert.match(output, /&lt;script&gt;unsafe&lt;\/script&gt;/);
-  assert.match(output, /<h1>OFERTAS PARA VOCÊ<\/h1>/);
-  assert.match(output, /aria-labelledby="[^"]+"/);
+  assert.match(output, /student-catalog-title/);
+  assert.match(output, /<article /);
   assert.match(output, /Texto longo/);
   assert.doesNotMatch(output, /<(a|input|script)\b/);
   assert.match(output, /Ver oferta/);
@@ -99,9 +99,9 @@ test("isolated entry graph has no Auth/data clients, production entry or backend
       assert.doesNotMatch(name, /supabase|useAuth|CmsData|AuthProvider|fakeClient|controls|app\/App|src\/main/);
       if (name.startsWith(".")) {
         const path = resolve(dirname(file), name);
-        const extension = /\.tsx?$/.test(path) ? "" : name.endsWith("StudentCatalog") || name.endsWith("PageHeader") ? ".tsx" : ".ts";
+        const extension = /\.tsx?$/.test(path) ? "" : name.endsWith("StudentCatalog") || name.endsWith("PageHeader") || name.endsWith("OfferCard") ? ".tsx" : ".ts";
         visit(path + extension);
-      } else assert.ok(["react", "react-dom/client", "@ftomoda/spectra-design-system"].includes(name));
+      } else assert.ok(["react", "react-dom/client", "@ftomoda/spectra-design-system", "lucide-react"].includes(name));
     }
   }
   visit(resolve("tests/browser/student-catalog-fixture.tsx"));
@@ -111,7 +111,7 @@ test("isolated entry graph has no Auth/data clients, production entry or backend
   assert.match(config, /envDir: false, envPrefix: \[\]/);
 });
 
-test("every short/long offer keeps its original content and a uniquely named detail action", () => {
+test("every short/long offer keeps its original content and the external action, with no detail Dialog", () => {
   const state = presentStudentCatalog(studentA.user_id, studentA, catalogOffers);
   assert.equal(state.kind, "ready");
   if (state.kind !== "ready") assert.fail();
@@ -120,17 +120,17 @@ test("every short/long offer keeps its original content and a uniquely named det
     assert.ok(output.includes(offer.title));
     assert.ok(output.includes(offer.partnerName));
     assert.ok(output.includes(offer.description));
-    assert.ok(output.includes(`aria-label="Ver oferta: ${offer.title}"`));
+    assert.ok(output.includes("Ver oferta"));
   }
-  assert.equal((output.match(/>Ver oferta<\/span>/g) ?? []).length, 3);
+  assert.equal((output.match(/student-catalog-action/g) ?? []).length, 3);
 });
 
 test("absent optional subtitle preserves the card/action without inserting substitute content", () => {
   const offer = catalogOffers[1];
   assert.equal(offer.subtitle, undefined);
   const output = html({ kind: "ready", offers: [offer] });
-  assert.match(output, /class="student-catalog-subtitle"><\/p>/);
+  assert.doesNotMatch(output, /class="student-catalog-subtitle"/);
   assert.ok(output.includes(offer.description));
-  assert.ok(output.includes(`aria-label="Ver oferta: ${offer.title}"`));
+  assert.ok(output.includes("Ver oferta"));
   assert.doesNotMatch(output, /undefined|null/);
 });

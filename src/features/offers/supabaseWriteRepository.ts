@@ -26,7 +26,7 @@ const fields = {
   has_expiration: "boolean", starts_on: "nullable-string", expires_on: "nullable-string",
   published_at: "nullable-string", enabled: "boolean", deleted_at: "nullable-string",
 } as const;
-const columns = `${Object.keys(fields).join(",")},effective_status:offer_effective_status`;
+const columns = `${Object.keys(fields).join(",")},destination_url,effective_status:offer_effective_status`;
 
 /** Isolated RPC writes; no operational state, status calculations or automatic retries. */
 export function createOffersWriteRepository(client: OffersWriteClient) {

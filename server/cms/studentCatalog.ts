@@ -1,3 +1,4 @@
+import {externalDestination,resolveOfferDestination} from '../../src/features/offers/destination.ts';
 import type { HeaderFields } from '../als/bearer.ts';
 import { currentCycleSession } from './currentAccount.ts';
 import type { createCurrentAccountService } from './currentAccount.ts';
@@ -13,6 +14,8 @@ import { STUDENT_CATALOG_SQL } from './studentCatalogQuery.ts';
 export interface StudentCatalogDependencies {
   readonly currentAccount: Pick<ReturnType<typeof createCurrentAccountService>, 'query'>;
   readonly deadlineMs: number;
+  /** Trusted server-side public-logo resolver; no default Storage binding. */
+  readonly resolvePartnerLogo?: (path: string) => string | null;
   /** Execute the exact single statement on a coherent, current database snapshot.
    * Return only after confirmed statement completion, with the whole result.
    * Errors/partial reads must throw, never become an empty catalogue.
@@ -29,7 +32,7 @@ const record = (v: unknown): Record<string, unknown> | null => v !== null && typ
 const uuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v) && v !== '00000000-0000-0000-0000-000000000000';
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
 const statuses = new Set(['active', 'inactive', 'draft', 'scheduled', 'expired']);
-function project(value: unknown): CatalogOffer | null {
+function project(value: unknown, resolveLogo?: (path:string)=>string|null): CatalogOffer | null {
   const row = record(value);
   if (!row || !uuid(row.id) || !statuses.has(row.status as string)
     || typeof row.partnerAvailable !== 'boolean' || typeof row.enabled !== 'boolean'
@@ -43,6 +46,9 @@ function project(value: unknown): CatalogOffer | null {
   // Output is an explicit allowlist. Never spread source/account/partner records.
   return Object.freeze({ id: row.id, title: row.title, subtitle: row.subtitle ?? undefined,
     description: row.description, partnerName: row.partnerName,
+    partnerLogoUrl: text(row.partnerLogoPath) && resolveLogo ? externalDestination(resolveLogo(row.partnerLogoPath)) ?? undefined : undefined,
+    coupon: row.hasCoupon === true && text(row.coupon) ? row.coupon : undefined,
+    destinationUrl: resolveOfferDestination(typeof row.destinationUrl === "string" ? row.destinationUrl : row.destinationUrl == null ? undefined : "INVALID", row.partnerWebsite) ?? undefined,
     status: 'active', publishedAt: row.publishedAt as string });
 }
 
@@ -82,7 +88,7 @@ export function createStudentCatalogReader(deps?: StudentCatalogDependencies) {
         const seen = new Set<string>();
         const offers: CatalogOffer[] = [];
         for (const value of snapshot.offers) {
-          const offer = project(value);
+          const offer = project(value,deps.resolvePartnerLogo);
           if (offer) { if (seen.has(offer.id)) return unavailable; seen.add(offer.id); offers.push(offer); }
         }
         current();

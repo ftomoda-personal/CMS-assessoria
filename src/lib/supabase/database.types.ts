@@ -24,6 +24,7 @@ export interface OfferRow {
   readonly publication_mode: string;
   readonly has_coupon: boolean;
   readonly coupon: string | null;
+  readonly destination_url?: string | null;
   readonly has_expiration: boolean;
   readonly starts_on: string | null;
   readonly expires_on: string | null;
@@ -55,6 +56,7 @@ export interface SaveOfferArgs {
   readonly p_publication_mode: "now" | "scheduled";
   readonly p_has_coupon: boolean;
   readonly p_coupon: string | null;
+  readonly p_destination_url?: string | null;
   readonly p_has_expiration: boolean;
   readonly p_starts_on: string | null;
   readonly p_expires_on: string | null;

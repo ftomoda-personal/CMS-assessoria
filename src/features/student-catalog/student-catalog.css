@@ -1,84 +1,43 @@
-.student-catalog { min-width: 0; }
-.student-catalog-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--spacing-16) * 5)), 1fr));
-  gap: var(--spacing-6);
-  padding: 0;
-  margin: var(--spacing-6) 0;
-  list-style: none;
-}
-.student-catalog-grid > li { min-width: 0; }
-.student-catalog-card {
-  height: 100%;
-  padding: var(--spacing-6);
-  border: var(--stroke-default) solid var(--color-foundation-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-foundation-surface);
-  overflow-wrap: anywhere;
-}
-.student-catalog-card h2 {
-  margin: var(--spacing-2) 0 var(--spacing-4);
-  font-family: var(--font-family-heading);
-  font-size: var(--typography-heading-sm-font-size);
-  font-weight: var(--typography-heading-sm-font-weight);
-  line-height: var(--typography-heading-sm-line-height);
-}
-.student-catalog-partner, .student-catalog-subtitle {
-  color: var(--color-content-foreground-muted);
-  margin: 0 0 var(--spacing-2);
-}
-.student-catalog-partner {
-  font-size: var(--typography-label-sm-font-size);
-  font-weight: var(--typography-label-sm-font-weight);
-  line-height: var(--typography-label-sm-line-height);
-}
-.student-catalog-description { margin: 0; white-space: pre-wrap; }
+.student-catalog{min-width:0;color:var(--color-content-foreground)}
+.student-catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:var(--spacing-5);row-gap:var(--spacing-12);padding:0;margin:var(--spacing-12);list-style:none;align-items:start}
+.student-catalog-grid>li{min-width:0}
+.student-catalog-card{border:var(--stroke-default) solid var(--color-foundation-border);border-radius:var(--radius-lg);background:var(--color-foundation-surface);overflow:hidden;overflow-wrap:anywhere}
+.student-offer-partner{display:flex;align-items:center;gap:var(--spacing-4);padding:var(--spacing-5) var(--spacing-4);border-bottom:var(--stroke-default) solid var(--color-foundation-border)}
+.student-offer-logo{position:relative;flex:0 0 86px;width:86px;height:48px;overflow:hidden}
+.student-offer-logo img{display:block;width:86px;height:48px;object-fit:cover}
+.student-offer-logo img[src="/ap07/nubank-source.png"]{position:absolute;width:199.61%;height:208.33%;max-width:none;left:-49.9%;top:-53.82%}
+.student-catalog-partner{font:500 var(--typography-heading-lg-font-size)/var(--typography-heading-lg-line-height) var(--font-family-heading);margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.student-offer-content{padding:var(--spacing-4);display:flex;flex-direction:column;gap:var(--spacing-6)}
+.student-catalog-title{font:500 24px/26px var(--font-family-heading);color:var(--color-branding-primary);margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.student-catalog-subtitle,.student-catalog-description{font:400 var(--typography-body-sm-font-size)/var(--typography-body-sm-line-height) var(--font-family-body);color:var(--color-content-foreground-muted);margin:0;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.student-catalog-subtitle{-webkit-line-clamp:2}.student-catalog-description{-webkit-line-clamp:4;white-space:pre-wrap}
+.student-offer-coupon{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--spacing-3);border:var(--stroke-default) solid var(--color-foundation-border);border-radius:var(--radius-md);padding:var(--spacing-2) var(--spacing-3);background:var(--color-foundation-background)}
+.student-offer-coupon code{color:var(--color-branding-accent);font:400 var(--typography-body-md-font-size)/var(--typography-body-md-line-height) var(--font-family-body)}
+.student-copy-success,.student-copy-success svg{color:var(--color-semantics-success)!important}
+.student-offer-row{display:flex;flex-direction:column;gap:var(--spacing-2)}
+.student-catalog-action{padding:var(--spacing-6) var(--spacing-4) var(--spacing-4)}
+.student-offer-link{display:flex;justify-content:center;align-items:center;gap:var(--spacing-2);height:var(--spacing-8);padding:0 var(--spacing-3);border-radius:var(--radius-md);background:var(--color-branding-primary);color:var(--color-branding-primary-muted);font:600 12px/18px var(--font-family-body);text-decoration:none}
+.student-offer-link:focus-visible{outline:2px solid var(--color-interaction-focus);outline-offset:2px}
+.student-experience{min-height:100svh;background:var(--color-foundation-background);color:var(--color-content-foreground)}
+.student-experience-header{display:flex;align-items:center;justify-content:space-between;gap:var(--spacing-6);padding:var(--spacing-6) var(--spacing-12);border-bottom:var(--stroke-default) solid var(--color-foundation-border);flex-wrap:wrap}
+.student-experience-brand{display:flex;align-items:center;gap:var(--spacing-4)}.student-experience-brand img{height:64px;width:48px;object-fit:contain}.student-experience-header h1{font-family:var(--font-family-heading);font-size:var(--typography-heading-xl-font-size);font-weight:var(--typography-heading-xl-font-weight);line-height:var(--typography-heading-xl-line-height);letter-spacing:var(--typography-heading-xl-letter-spacing);margin:0}
+@media(max-width:600px){.student-catalog-grid{margin:var(--spacing-8) var(--spacing-4);row-gap:var(--spacing-12)}.student-experience-header{padding:var(--spacing-4);gap:var(--spacing-3)}.student-experience-brand img{height:40px;width:32px}.student-experience-brand span{display:none}}
 
-/* Reserve lines rather than fixed pixel heights: text zoom grows each slot.
-   Empty optional subtitles retain their area so the action stays aligned. */
-.student-catalog-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-2);
-}
-.student-catalog-card .student-catalog-partner,
-.student-catalog-card .student-catalog-title,
-.student-catalog-card .student-catalog-subtitle,
-.student-catalog-card .student-catalog-description {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin: 0;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  min-block-size: 2lh;
-  max-block-size: 2lh;
-}
-.student-catalog-card .student-catalog-description {
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-  min-block-size: 4lh;
-  max-block-size: 4lh;
-}
-.student-catalog-action { margin-top: auto; padding-top: var(--spacing-4); }
-.student-catalog-action button { max-width: 100%; }
-@media (hover: hover) {
-  .student-catalog-card:hover { border-color: var(--color-interaction-focus); }
-}
-/* Keep the existing modal behavior; adapt only this composition's surface. */
-.student-catalog-dialog {
-  background: var(--color-foundation-surface);
-  color: var(--color-content-foreground);
-}
-.student-catalog-detail { overflow-wrap: anywhere; }
-.student-catalog-detail h3 {
-  font-family: var(--font-family-heading);
-  font-size: var(--typography-heading-sm-font-size);
-  line-height: var(--typography-heading-sm-line-height);
-  margin: var(--spacing-2) 0 var(--spacing-4);
-}
-.student-catalog-detail-partner { color: var(--color-content-foreground-muted); margin: 0; }
-.student-catalog-detail-description { white-space: pre-wrap; }
-@media (max-height: 420px) {
-  .student-catalog-dialog[open] { display: block; overflow: auto; overscroll-behavior: contain; }
-}
+.student-catalog-action > .spectra-button{width:100%}
+
+.student-experience-brand span{font:400 var(--typography-body-lg-font-size)/var(--typography-body-lg-line-height) var(--font-family-body)}
+.student-experience-user,.student-experience-user>span{display:flex;align-items:center;gap:var(--spacing-4)}
+.student-experience-user>span{font:500 var(--typography-label-md-font-size)/var(--typography-label-md-line-height) var(--font-family-body)}
+@media(min-width:601px){.student-experience-header{min-height:130px}}
+@media(max-width:600px){.student-experience-user>span{display:none}}
+
+/* Local live region: preserve announcements without affecting coupon geometry. */
+.student-offer-coupon>.auth-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.student-offer-coupon>.spectra-button{margin-left:auto;flex-shrink:0}
+/* Match the approved AP-06 destination Toast offsets, scoped to this surface. */
+.student-experience{position:relative}
+.student-experience>.student-logout-feedback{position:absolute;top:var(--spacing-4);right:var(--spacing-12);width:484px;max-width:calc(100% - 2 * var(--spacing-12));z-index:2;margin:0}
+@media(max-width:1063px){.student-experience>.student-logout-feedback{right:var(--spacing-6);max-width:calc(100% - 2 * var(--spacing-6))}}
+@media(max-width:600px){.student-experience>.student-logout-feedback{left:var(--spacing-4);right:var(--spacing-4);width:auto;max-width:none}.student-experience-header h1{max-width:100%;overflow-wrap:anywhere}}
+
+.student-experience:has(>.student-logout-feedback){padding-top:calc(var(--edit-feedback-height,0px) + var(--spacing-8))}

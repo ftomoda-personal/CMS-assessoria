@@ -4,7 +4,7 @@ import type { ReadClient, ReadOptions } from "../../lib/supabase/readDataset";
 import { mapOfferRow } from "./mappers.ts";
 import type { PersistedOffer } from "./mappers";
 
-const columns = "id,partner_id,title,subtitle,description,publication_mode,has_coupon,coupon,has_expiration,starts_on,expires_on,published_at,enabled,deleted_at,effective_status:offer_effective_status";
+const columns = "id,partner_id,title,subtitle,description,destination_url,publication_mode,has_coupon,coupon,has_expiration,starts_on,expires_on,published_at,enabled,deleted_at,effective_status:offer_effective_status";
 
 /** Uses the accepted server projection; actual persisted status values remain unverified. */
 export function createOffersReadRepository(client: ReadClient) {

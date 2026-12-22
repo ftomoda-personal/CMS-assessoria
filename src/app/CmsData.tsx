@@ -6,7 +6,6 @@ import type { JointState } from "./jointData";
 import { partnersReadRepository } from "../features/partners/supabaseReadRepository";
 import { offersReadRepository } from "../features/offers/supabaseReadRepository";
 import { CmsDataContext as Context } from "./useCmsData";
-import { useCmsData } from "./useCmsData";
 import { supabase } from "../lib/supabase/client";
 import { createSessionContinuityGuard, assertSessionContinuity, verifiedMutationIdentity, createMutationAttempt, isDefinitiveDatabaseRejection, MutationError } from "../lib/supabase/mutation";
 import { partnersWriteRepository, getPartnerWriteFailureEvidence } from "../features/partners/supabaseWriteRepository";
@@ -207,8 +206,4 @@ export function CmsDataProvider({ children }: { children: ReactNode }) {
   }
   return <Context.Provider value={{ ...visible, availabilityMessage, setPartnerAvailable: (id, available) => mutatePartner("update", id, undefined, undefined, { id, available }), mutationState, mutationNotice, dismissMutationNotice: () => setMutationNotice(null), partnerSubmissionFeedback, partnerCreateBlocked, offerCreateBlocked, refreshData, mutatePartner: async (...args) => { await mutatePartner(...args); }, mutateOffer: async command => { await mutatePartner("create", undefined, undefined, command); } }}>{children}</Context.Provider>;
 }
-export function CmsReadNotice() {
-  const { status } = useCmsData();
-  if (status === "ready") return null;
-  return <p role={status === "error" || status === "authorization" ? "alert" : "status"}>{status === "loading" ? "Carregando parceiros e ofertas…" : status === "error" ? "Não foi possível carregar os dados completos. Recarregue a página para tentar novamente." : "Acesso aos dados não autorizado."}</p>;
-}
+export {CmsReadNotice} from "./CmsReadNotice";

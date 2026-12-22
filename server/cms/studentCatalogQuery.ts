@@ -13,7 +13,9 @@ export const STUDENT_CATALOG_SQL = `SELECT pg_catalog.jsonb_build_object(
   'offers', COALESCE((
     SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
       'id', o.id, 'title', o.title, 'subtitle', o.subtitle, 'description', o.description,
-      'partnerName', p.name, 'partnerAvailable', p.available,
+      'partnerName', p.name, 'partnerAvailable', p.available, 'partnerLogoPath', p.logo_path,
+      'hasCoupon', o.has_coupon, 'coupon', o.coupon,
+      'destinationUrl', o.destination_url, 'partnerWebsite', p.website,
       'status', public.offer_effective_status(o), 'publishedAt', o.published_at,
       'enabled', o.enabled, 'deletedAt', o.deleted_at
     ) ORDER BY o.id)

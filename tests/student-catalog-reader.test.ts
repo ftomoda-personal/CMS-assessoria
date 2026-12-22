@@ -24,7 +24,7 @@ test('active student receives exact catalogue presentation projection; extra pri
  const row={...offer(),audit:'secret',partnerId:'internal',coupon:'not in approved presentation',account:{email:'private'}};
  const result=await reader({...snapshot(),offers:[row],audit:'private'}).query([]);
  assert.equal(result.kind,'ready');if(result.kind!=='ready')return;
- assert.deepEqual(Object.keys(result.offers[0]).sort(),['description','id','partnerName','publishedAt','status','subtitle','title']);
+ assert.deepEqual(Object.keys(result.offers[0]).sort(),['coupon','description','destinationUrl','id','partnerLogoUrl','partnerName','publishedAt','status','subtitle','title']);
  assert.equal(result.offers[0].subtitle,undefined);assert.equal(result.offers[0].status,'active');
  assert.doesNotMatch(JSON.stringify(result),/secret|private|internal|coupon/);
  assert.deepEqual(studentCatalogPresentation(result),{kind:'ready',offers:result.offers});
@@ -117,3 +117,12 @@ test('I03 a plain active account object cannot fabricate session admission',asyn
 for(const patch of [{epoch:'2'},{generation:'2'},{sessionId:b},{cycleId:b}])test('I03 catalogue denies snapshot authority drift '+JSON.stringify(patch),async()=>{
  assert.equal((await reader({...snapshot(),admission:{...admission(),...patch}}).query([])).kind,'unavailable');
 });
+
+test('AP07 explicit public coupon and resolved destination allowlist',async()=>{
+ const r=await reader({...snapshot(),offers:[{...offer(),hasCoupon:true,coupon:'SYNTHETIC',destinationUrl:'https://offer.example.invalid/path',partnerWebsite:'https://partner.example.invalid',audit:'secret'}]}).query([]);
+ assert.equal(r.kind,'ready');if(r.kind!=='ready')return;assert.equal(r.offers[0].coupon,'SYNTHETIC');assert.equal(r.offers[0].destinationUrl,'https://offer.example.invalid/path');assert.doesNotMatch(JSON.stringify(r),/audit|secret|partnerWebsite/);
+});
+for(const [specific,website,expected] of [[undefined,'https://partner.example.invalid','https://partner.example.invalid/'],['javascript:bad','https://partner.example.invalid',undefined],[undefined,'partner.invalid',undefined]] as const)test('AP07 destination projection '+String(specific)+' '+website,async()=>{const r=await reader({...snapshot(),offers:[{...offer(),destinationUrl:specific,partnerWebsite:website,hasCoupon:false,coupon:'HIDDEN'}]}).query([]);assert.equal(r.kind,'ready');if(r.kind!=='ready')return;assert.equal(r.offers[0].destinationUrl,expected);assert.equal(r.offers[0].coupon,undefined);});
+for(const coupon of [undefined,null,'','   '])test('AP07 enabled invalid coupon omitted '+String(coupon),async()=>{const r=await reader({...snapshot(),offers:[{...offer(),hasCoupon:true,coupon}]}).query([]);assert.equal(r.kind,'ready');if(r.kind==='ready')assert.equal(r.offers[0].coupon,undefined);});
+
+ test('AP07 logo projection uses only trusted resolver and never exposes storage path',async()=>{const r=await reader({...snapshot(),offers:[{...offer(),partnerLogoPath:'public-logo.png'}]},{resolvePartnerLogo:()=> 'https://logos.example.invalid/public-logo.png'}).query([]);assert.equal(r.kind,'ready');if(r.kind!=='ready')return;assert.equal(r.offers[0].partnerLogoUrl,'https://logos.example.invalid/public-logo.png');assert.doesNotMatch(JSON.stringify(r),/partnerLogoPath/);});

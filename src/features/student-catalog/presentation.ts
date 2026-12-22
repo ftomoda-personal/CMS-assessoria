@@ -6,6 +6,9 @@ import type { PersistedOffer } from "../offers/mappers.ts";
 export type CatalogOffer = Pick<PersistedOffer,
   "id" | "title" | "subtitle" | "description" | "status" | "publishedAt"> & {
   readonly partnerName: string;
+  readonly coupon?: string;
+  readonly destinationUrl?: string;
+  readonly partnerLogoUrl?: string;
 };
 export type StudentCatalogState =
   | { readonly kind: "loading" }

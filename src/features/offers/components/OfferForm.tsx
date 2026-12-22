@@ -1,10 +1,11 @@
+import { normalizeOfferDestination } from "../destination.ts";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, Checkbox, DatePicker, Dialog, Input, Radio, Select, StatusBadge, Textarea } from "@ftomoda/spectra-design-system";
 import { Save, Send, Trash2, X } from "lucide-react";
 import type { PersistedOffer, OfferSaveContent } from "../mappers";
 import type { OfferNotice } from "../creation";
 import { statusPresentation } from "../list";
-import { CmsReadNotice } from "../../../app/CmsData";
+import { CmsReadNotice } from "../../../app/CmsReadNotice";
 import { useCmsData } from "../../../app/useCmsData";
 import { navigate } from "../../../app/routes";
 import { calendarDate } from "../creation";
@@ -30,8 +31,9 @@ function validDate(value: string) {
 
 export function OfferForm({ offer }: { offer?: PersistedOffer; onSaved: (notice: OfferNotice) => void }) {
   const { partners, offerCreateBlocked, status, refreshing, refreshFailed, mutationState, mutateOffer } = useCmsData();
-  const [initialContent] = useState<OfferSaveContent>(() => ({ partnerId: offer?.partnerId, title: offer?.title ?? "", subtitle: offer?.subtitle, description: offer?.description ?? "", publicationMode: offer?.publicationMode ?? "now", hasCoupon: offer?.hasCoupon ?? false, coupon: offer?.coupon, hasExpiration: offer?.hasExpiration ?? false, startsOn: offer?.startsOn, expiresOn: offer?.expiresOn }));
+  const [initialContent] = useState<OfferSaveContent>(() => ({ partnerId: offer?.partnerId, title: offer?.title ?? "", subtitle: offer?.subtitle, description: offer?.description ?? "", publicationMode: offer?.publicationMode ?? "now", hasCoupon: offer?.hasCoupon ?? false, coupon: offer?.coupon, destinationUrl: offer?.destinationUrl, hasExpiration: offer?.hasExpiration ?? false, startsOn: offer?.startsOn, expiresOn: offer?.expiresOn }));
   const [content, setContent] = useState(initialContent);
+  const [urlError, setUrlError] = useState(false);
   const calendarToday = useBusinessToday();
   const [discard, setDiscard] = useState(false);
   const availability = usePartnerAvailability();
@@ -83,6 +85,8 @@ export function OfferForm({ offer }: { offer?: PersistedOffer; onSaved: (notice:
         return;
       }
     }
+    try { normalizeOfferDestination(content.destinationUrl); } catch { setUrlError(true); return; }
+    setUrlError(false);
     const requiresComplete = publish || published;
     const start = published || content.publicationMode === "scheduled" ? content.startsOn : undefined;
     const expiration = content.hasExpiration ? content.expiresOn : undefined;
@@ -149,6 +153,7 @@ export function OfferForm({ offer }: { offer?: PersistedOffer; onSaved: (notice:
               placeholder="ex: Ganhe 10% de desconto na primeira compra, após realizar cadastro. Válido apenas para novos cadastros."
               value={content.description} disabled={disabled} validationState={missingDescription ? "error" : "default"} supportingText="Informe a descrição para publicar." showSupportingText={missingDescription}
               onChange={event => patch({ description: event.target.value })} />
+            <Input label="URL da oferta" name="destinationUrl" placeholder="https://" value={content.destinationUrl ?? ""} disabled={disabled} state={urlError ? "error" : "default"} supportingText={urlError ? "Informe uma URL absoluta HTTP ou HTTPS, sem credenciais." : "Se não preenchida, será utilizado o site do parceiro."} showSupportingText onChange={event => { patch({ destinationUrl: event.target.value || undefined }); setUrlError(false); }} />
             <div className="offer-form-coupon">
               <Checkbox label="Esta oferta possui um cupom" checked={content.hasCoupon} disabled={disabled} onChange={event => patch({ hasCoupon: event.target.checked })} />
               {content.hasCoupon && <Input className="offer-publish-required" label="Cupom" aria-label="Cupom" name="coupon" aria-required={published || invalid} aria-describedby={requirementsId}
